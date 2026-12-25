@@ -1,0 +1,1 @@
+{ "printWidth": 110, "singleQuote": true, "ignorePatterns": ["pnpm-lock.yaml", "**/*.md", "docs/images"] }

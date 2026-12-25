@@ -1,0 +1,9 @@
+{
+  "name": "example-express",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@open-source-cloud/fuse": "workspace:*",
+    "express": "^5.0.0"
+  }
+}
