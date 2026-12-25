@@ -1,0 +1,4 @@
+contact_links:
+  - name: The engine
+    url: https://github.com/open-source-cloud/fuse/issues
+    about: Defects and ideas about Fuse itself

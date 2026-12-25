@@ -1,0 +1,51 @@
+{
+  "name": "@open-source-cloud/fuse",
+  "version": "0.0.0",
+  "description": "Run your functions as steps of Fuse workflows, and start workflows, from any JavaScript runtime",
+  "keywords": [
+    "automation",
+    "durable-execution",
+    "fuse",
+    "worker",
+    "workflow",
+    "workflow-engine"
+  ],
+  "homepage": "https://docs.uranus.com.br/fuse/",
+  "bugs": "https://github.com/open-source-cloud/fuse-sdk-js/issues",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/open-source-cloud/fuse-sdk-js.git",
+    "directory": "packages/fuse"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "types": "tsc --noEmit && tsc -p tsconfig.web.json"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "express": "^5.3.0",
+    "hono": "^5.0.5",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

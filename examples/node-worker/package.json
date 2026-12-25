@@ -1,0 +1,8 @@
+{
+  "name": "example-node-worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@open-source-cloud/fuse": "workspace:*"
+  }
+}

@@ -1,0 +1,22 @@
+name: Something does not work
+description: The SDK does something wrong, or not what its documentation says
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+      description: Leave out keys and personal data.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: The smallest code that shows it
+      render: ts
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versions
+      placeholder: SDK 0.1.0, Fuse v0.37.0, Node.js 24, NestJS 12
+    validations:
+      required: true
