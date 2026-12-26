@@ -89,6 +89,8 @@ const lookup = workflow(
     flow.if('is-large', 'total > 1000', { total: order.total }, {
       then: () => {
         flow.run('warn', 'fuse/pkg/email/send', {
+          driver: 'resend',
+          apiKey: credential('resend.apiKey'),
           from: 'fuse@acme.com',
           to: 'sales@acme.com',
           subject: 'A large order',
