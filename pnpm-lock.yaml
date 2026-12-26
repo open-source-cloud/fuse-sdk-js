@@ -8,7 +8,7 @@ importers:
 
   .:
     devDependencies:
-      '@open-source-cloud/fuse':
+      '@opensourcecloud/fuse':
         specifier: workspace:*
         version: link:packages/fuse
       '@types/node':
@@ -32,7 +32,7 @@ importers:
 
   examples/express:
     dependencies:
-      '@open-source-cloud/fuse':
+      '@opensourcecloud/fuse':
         specifier: workspace:*
         version: link:../../packages/fuse
       express:
@@ -41,7 +41,7 @@ importers:
 
   examples/hono-bun:
     dependencies:
-      '@open-source-cloud/fuse':
+      '@opensourcecloud/fuse':
         specifier: workspace:*
         version: link:../../packages/fuse
       hono:
@@ -62,10 +62,10 @@ importers:
       '@nestjs/platform-express':
         specifier: ^12.0.0
         version: 12.7.6(@nestjs/common@12.7.6(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)
-      '@open-source-cloud/fuse':
+      '@opensourcecloud/fuse':
         specifier: workspace:*
         version: link:../../packages/fuse
-      '@open-source-cloud/fuse-nestjs':
+      '@opensourcecloud/fuse-nestjs':
         specifier: workspace:*
         version: link:../../packages/nestjs
       class-transformer:
@@ -86,7 +86,7 @@ importers:
 
   examples/node-worker:
     dependencies:
-      '@open-source-cloud/fuse':
+      '@opensourcecloud/fuse':
         specifier: workspace:*
         version: link:../../packages/fuse
 
@@ -110,7 +110,7 @@ importers:
 
   packages/nestjs:
     dependencies:
-      '@open-source-cloud/fuse':
+      '@opensourcecloud/fuse':
         specifier: workspace:^
         version: link:../fuse
     devDependencies:

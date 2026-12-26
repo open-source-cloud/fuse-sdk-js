@@ -1,5 +1,5 @@
-import { createHandler } from '@open-source-cloud/fuse';
-import type { FetchHandler } from '@open-source-cloud/fuse';
+import { createHandler } from '@opensourcecloud/fuse';
+import type { FetchHandler } from '@opensourcecloud/fuse';
 import { Body, Controller, Headers, HttpCode, HttpException, Inject, Post } from '@nestjs/common';
 import type { Type } from '@nestjs/common';
 import { OPTIONS } from './options.js';

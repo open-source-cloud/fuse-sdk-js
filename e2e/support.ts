@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { FuseClient } from '@open-source-cloud/fuse';
+import { FuseClient } from '@opensourcecloud/fuse';
 
 export const url = process.env['FUSE_URL'] ?? 'http://localhost:9090';
 export const client = new FuseClient({ url });

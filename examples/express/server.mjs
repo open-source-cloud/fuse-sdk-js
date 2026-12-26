@@ -1,6 +1,6 @@
 // The engine calls this server for each step.
-import { createHandler, definePackage, FuseClient, step } from '@open-source-cloud/fuse';
-import { toNodeHandler } from '@open-source-cloud/fuse/node';
+import { createHandler, definePackage, FuseClient, step } from '@opensourcecloud/fuse';
+import { toNodeHandler } from '@opensourcecloud/fuse/node';
 import express from 'express';
 
 const port = Number(process.env.PORT ?? 3000);

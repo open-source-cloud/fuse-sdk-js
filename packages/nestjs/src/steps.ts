@@ -1,5 +1,5 @@
-import { definePackage, step } from '@open-source-cloud/fuse';
-import type { FusePackage, Step } from '@open-source-cloud/fuse';
+import { definePackage, step } from '@opensourcecloud/fuse';
+import type { FusePackage, Step } from '@opensourcecloud/fuse';
 import { Inject, Injectable } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
 import { packageOf, stepOf } from './decorators.js';

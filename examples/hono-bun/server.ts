@@ -1,5 +1,5 @@
 // The same as the Express example, for Bun with Hono and a Zod schema: bun server.ts
-import { createHandler, definePackage, FuseClient, step } from '@open-source-cloud/fuse';
+import { createHandler, definePackage, FuseClient, step } from '@opensourcecloud/fuse';
 import { Hono } from 'hono';
 import { z } from 'zod';
 

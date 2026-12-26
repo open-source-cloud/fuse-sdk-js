@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@open-source-cloud/fuse": "workspace:*",
+    "@opensourcecloud/fuse": "workspace:*",
     "hono": "^5.0.0",
     "zod": "^4.2.0"
   }

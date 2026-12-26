@@ -28,15 +28,15 @@ your code. It works in Node.js and Bun, with Express, Hono, NestJS or no framewo
 
 | Package | For |
 | --- | --- |
-| [`@open-source-cloud/fuse`](packages/fuse) | Any JavaScript or TypeScript program. No dependencies |
-| [`@open-source-cloud/fuse-nestjs`](packages/nestjs) | NestJS 11 and 12, with decorators |
+| [`@opensourcecloud/fuse`](packages/fuse) | Any JavaScript or TypeScript program. No dependencies |
+| [`@opensourcecloud/fuse-nestjs`](packages/nestjs) | NestJS 11 and 12, with decorators |
 
 > The packages are not on npm yet, and the API can still change. They need Fuse v0.37.0 or later, and Node.js 22.12 or later.
 
 ## A step
 
 ```ts
-import { definePackage, FuseClient, FuseWorker, step } from '@open-source-cloud/fuse';
+import { definePackage, FuseClient, FuseWorker, step } from '@opensourcecloud/fuse';
 
 const findOrder = step({
   id: 'find-order',

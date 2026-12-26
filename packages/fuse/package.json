@@ -1,5 +1,5 @@
 {
-  "name": "@open-source-cloud/fuse",
+  "name": "@opensourcecloud/fuse",
   "version": "0.0.0",
   "description": "Run your functions as steps of Fuse workflows, and start workflows, from any JavaScript runtime",
   "keywords": [

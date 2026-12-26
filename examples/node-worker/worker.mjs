@@ -1,5 +1,5 @@
 // Takes its steps from the engine. It runs anywhere that reaches the engine, also behind a firewall.
-import { definePackage, FuseClient, FuseWorker, step } from '@open-source-cloud/fuse';
+import { definePackage, FuseClient, FuseWorker, step } from '@opensourcecloud/fuse';
 
 // Stands for a database that the engine cannot reach.
 const orders = new Map([

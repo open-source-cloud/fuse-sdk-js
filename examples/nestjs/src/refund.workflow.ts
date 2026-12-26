@@ -1,4 +1,4 @@
-import { workflows } from '@open-source-cloud/fuse';
+import { workflows } from '@opensourcecloud/fuse';
 import { Refund } from './refund.dto.js';
 
 // In NestJS the steps are methods, so the builder gets their types here.

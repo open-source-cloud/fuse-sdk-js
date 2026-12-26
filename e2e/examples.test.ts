@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
-import { WorkflowFailedError } from '@open-source-cloud/fuse';
+import { WorkflowFailedError } from '@opensourcecloud/fuse';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { client, url, workflow } from './support.js';
 

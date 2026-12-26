@@ -1,5 +1,5 @@
-import { definePackage, FuseWorker, step } from '@open-source-cloud/fuse';
-import type { Step, WorkerOptions } from '@open-source-cloud/fuse';
+import { definePackage, FuseWorker, step } from '@opensourcecloud/fuse';
+import type { Step, WorkerOptions } from '@opensourcecloud/fuse';
 import { afterEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { client, unique, workflow } from './support.js';
