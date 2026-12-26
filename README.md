@@ -58,7 +58,10 @@ await worker.run();
 A workflow uses it as `acme/erp/find-order`. The worker asks the engine for steps, so your program needs no public address and
 no open port. It can be next to a database behind a firewall.
 
-With NestJS, a method of a provider is a step:
+`input` and `output` take plain fields, a Zod schema or a JSON Schema, as you prefer. With all of them the SDK checks the values and
+TypeScript knows the types of `run`. [See the three side by side](packages/fuse/README.md#describe-the-input-and-the-output).
+
+With NestJS, a method of a provider is a step, and a DTO of class-validator also works:
 
 ```ts
 @Injectable()

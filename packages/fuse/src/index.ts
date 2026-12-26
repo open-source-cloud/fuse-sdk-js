@@ -14,6 +14,7 @@ export { FuseApiError, FuseConnectionError, WorkflowFailedError } from './errors
 export type { FieldProblem } from './errors.js';
 export { InvalidDataError } from './fields.js';
 export type { Field, Fields, FieldType, Infer, InferReturn, Parameter, Shape } from './fields.js';
+export type { InferJson, JsonObjectSchema, JsonSchema } from './json-schema.js';
 export { createHandler } from './handler.js';
 export type { FetchHandler, HandlerOptions } from './handler.js';
 export { definePackage, FusePackage } from './package.js';

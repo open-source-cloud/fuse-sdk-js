@@ -1,3 +1,5 @@
+import type { InferJson, JsonObjectSchema } from './json-schema.js';
+import { checkJson, isJsonSchema } from './json-schema.js';
 import type { StandardSchema, StandardTyped } from './standard-schema.js';
 import { isStandardSchema } from './standard-schema.js';
 
@@ -29,8 +31,11 @@ export interface Field {
 /** Fields by name, without any schema library: `{ orderId: 'string', total: { type: 'number', required: false } }`. */
 export type Fields = Record<string, FieldType | Field>;
 
-/** What a step takes or returns: plain fields, or a schema of Zod 4.2+, ArkType or another library with Standard JSON Schema. */
-export type Shape = Fields | StandardSchema;
+/**
+ * What a step takes or returns: plain fields, a JSON Schema, or a schema of Zod 4.2+, ArkType or another library with
+ * Standard JSON Schema.
+ */
+export type Shape = Fields | JsonObjectSchema | StandardSchema;
 
 type TypeOf<T> = T extends `${infer S extends Scalar}[]`
   ? ScalarTypes[S][]
@@ -51,17 +56,21 @@ type FieldsValue<F> = Simplify<
 /** The value that a step gets for a shape. */
 export type Infer<S> = S extends StandardTyped
   ? NonNullable<S['~standard']['types']>['output']
-  : S extends Fields
-    ? FieldsValue<S>
-    : Record<string, unknown>;
+  : S extends JsonObjectSchema
+    ? InferJson<S>
+    : S extends Fields
+      ? FieldsValue<S>
+      : Record<string, unknown>;
 
 /** The value that a step may return for a shape. */
 export type InferReturn<S> = S extends StandardTyped
   ? NonNullable<S['~standard']['types']>['input']
-  : S extends Fields
-    ? FieldsValue<S>
-    : // `object` and not a record, so that values of an interface fit.
-      object | void;
+  : S extends JsonObjectSchema
+    ? InferJson<S>
+    : S extends Fields
+      ? FieldsValue<S>
+      : // `object` and not a record, so that values of an interface fit.
+        object | void;
 
 /** A parameter as the engine describes it. */
 export interface Parameter {
@@ -90,7 +99,8 @@ const engineTypes: Record<Scalar, string> = {
 /** Describes a shape to the engine. */
 export function parametersOf(shape: Shape | undefined, side: 'input' | 'output'): Parameters {
   if (shape === undefined) return { parameters: [], open: true };
-  if (isStandardSchema(shape)) return parametersOfSchema(shape, side);
+  if (isStandardSchema(shape)) return parametersOfSchema(describeSchema(shape, side), side);
+  if (isJsonSchema(shape)) return parametersOfSchema({ ...shape }, side);
   const parameters = Object.entries(shape).map(([name, given]) => {
     const field = fieldOf(given);
     return parameter(name, engineType(field.type), field.required ?? true, field);
@@ -127,14 +137,17 @@ function parameter(
 
 type JsonSchema = Record<string, unknown>;
 
-function parametersOfSchema(schema: StandardSchema, side: 'input' | 'output'): Parameters {
+function describeSchema(schema: StandardSchema, side: 'input' | 'output'): JsonSchema {
   const convert = schema['~standard'].jsonSchema?.[side];
   if (convert === undefined) {
     throw new TypeError(
       `fuse: this version of ${schema['~standard'].vendor} cannot describe its schemas as JSON Schema. Use Zod 4.2 or later, ArkType 2.1.28 or later, or plain fields`,
     );
   }
-  const json = convert({ target: 'draft-2020-12' });
+  return convert({ target: 'draft-2020-12' });
+}
+
+function parametersOfSchema(json: JsonSchema, side: 'input' | 'output'): Parameters {
   if (json['type'] !== 'object') throw new TypeError(`fuse: the ${side} of a step must be an object`);
   const properties = (json['properties'] ?? {}) as Record<string, JsonSchema>;
   const required = new Set((json['required'] ?? []) as string[]);
@@ -189,6 +202,8 @@ export async function parse(
     const checked = await shape['~standard'].validate(value);
     if (checked.issues === undefined) result = checked.value as Record<string, unknown>;
     else problems.push(...checked.issues.map((issue) => `${pathOf(issue.path)}${issue.message}`));
+  } else if (isJsonSchema(shape)) {
+    result = checkJson(shape, value, problems) as Record<string, unknown>;
   } else {
     result = checkFields(shape, value, problems);
   }

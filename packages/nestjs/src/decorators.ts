@@ -1,5 +1,7 @@
-import type { Infer, InferReturn, Shape, StepContext, StepOptions } from '@open-source-cloud/fuse';
+import type { Shape, StepContext, StepOptions } from '@open-source-cloud/fuse';
 import 'reflect-metadata';
+import { toShape } from './dto.js';
+import type { InferInput, InferOutput, StepShape } from './dto.js';
 
 export interface StepMetadata extends StepOptions<Shape | undefined, Shape | undefined> {
   id: string;
@@ -9,6 +11,15 @@ export interface StepMetadata extends StepOptions<Shape | undefined, Shape | und
 const stepKey = Symbol.for('fuse:nestjs:step');
 const packageKey = Symbol.for('fuse:nestjs:package');
 
+/** The options of a step. `input` and `output` can also be a class with decorators of class-validator. */
+export interface FuseStepOptions<
+  I extends StepShape | undefined,
+  O extends StepShape | undefined,
+> extends Omit<StepOptions<undefined, undefined>, 'input' | 'output'> {
+  input?: I;
+  output?: O;
+}
+
 /**
  * Turns a method of a provider into a step that workflows can use. The method gets the input and a `StepContext`:
  *
@@ -16,17 +27,26 @@ const packageKey = Symbol.for('fuse:nestjs:package');
  * @FuseStep('charge-customer', { input: Charge, output: { receipt: 'string' } })
  * async charge(input: Infer<typeof Charge>, context: StepContext) { ... }
  * ```
+ *
+ * `Charge` can be a schema, or a DTO, and then the method gets an instance of it.
  */
 export function FuseStep<
-  const I extends Shape | undefined = undefined,
-  const O extends Shape | undefined = undefined,
->(id: string, options: StepOptions<I, O> = {}) {
-  return <M extends (input: Infer<I>, context: StepContext) => InferReturn<O> | Promise<InferReturn<O>>>(
+  const I extends StepShape | undefined = undefined,
+  const O extends StepShape | undefined = undefined,
+>(id: string, options: FuseStepOptions<I, O> = {}) {
+  return <M extends (input: InferInput<I>, context: StepContext) => InferOutput<O> | Promise<InferOutput<O>>>(
     _target: object,
     _name: string | symbol,
     descriptor: TypedPropertyDescriptor<M>,
   ): void => {
-    Reflect.defineMetadata(stepKey, { ...options, id } satisfies StepMetadata, descriptor.value!);
+    const { input, output, ...others } = options;
+    const metadata: StepMetadata = {
+      ...others,
+      id,
+      input: toShape(input, 'input'),
+      output: toShape(output, 'output'),
+    };
+    Reflect.defineMetadata(stepKey, metadata, descriptor.value!);
   };
 }
 
