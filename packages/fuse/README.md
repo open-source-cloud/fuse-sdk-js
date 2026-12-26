@@ -208,7 +208,7 @@ flow.run('charge', 'acme/travel/charge', { cents: hotel.cents }, {
 - **Other options.** `triggerConfig`, `timeout`, `concurrency`, `onFailure` and the rest go next to `id` and `name`, as in the
   [API of Fuse](https://github.com/open-source-cloud/fuse/blob/main/docs/API.md).
 - **Steps of another program.** Give their types instead of a package: `workflows({ id: 'acme/billing', steps: { charge: { input: Charge } } })`.
-- **Other versions of Fuse.** The types are those of Fuse v0.38.0. Use `flow.runUntyped` for a function of a newer engine. An older
+- **Other versions of Fuse.** The types are those of Fuse v0.39.0. Use `flow.runUntyped` for a function of a newer engine. An older
   engine refuses to save a workflow with a function that it does not have.
 - **Limits of the engine.** A loop cannot have parallel paths or another loop inside: use `system/subworkflow` there. The first step of a loop also
   gets `item`, `batch`, `index`, `total` and `isLast` in its input.
