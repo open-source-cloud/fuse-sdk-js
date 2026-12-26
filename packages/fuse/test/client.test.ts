@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FuseApiError, FuseClient, FuseConnectionError, WorkflowFailedError } from '../src/index.js';
 import { parseDuration } from '../src/encoding.js';
 import { fakeEngine } from './fake-engine.js';
@@ -6,10 +6,15 @@ import { fakeEngine } from './fake-engine.js';
 let engine: Awaited<ReturnType<typeof fakeEngine>>;
 let client: FuseClient;
 beforeEach(async () => {
+  // The shortest pauses between attempts, and always the same.
+  vi.spyOn(Math, 'random').mockReturnValue(0);
   engine = await fakeEngine();
   client = new FuseClient({ url: `${engine.url}/` });
 });
-afterEach(() => engine.close());
+afterEach(() => {
+  vi.restoreAllMocks();
+  return engine.close();
+});
 
 const started = { body: { workflowId: 'w1', schemaId: 'orders', code: 'OK' } };
 
