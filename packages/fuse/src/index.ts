@@ -4,8 +4,6 @@ export type {
   RequestOptions,
   StartedWorkflow,
   StartOptions,
-  WorkflowNode,
-  WorkflowSchema,
   WaitOptions,
   WorkflowResult,
   WorkflowState,
@@ -22,5 +20,21 @@ export type { PackageDefinition, PackageDescription, Transport } from './package
 export type { StandardSchema } from './standard-schema.js';
 export { step } from './step.js';
 export type { Step, StepContext, StepDefinition, StepFunction, StepOptions } from './step.js';
+export { workflows } from './workflow/builder.js';
+export type { PackageTypes, StepTypes, WorkflowBuilder, WorkflowDefinition } from './workflow/builder.js';
+export type { Flow, RunOptions, UndoOptions } from './workflow/flow.js';
+export type { FuseFunctions } from './workflow/functions.js';
+export type {
+  DataContract,
+  InputMapping,
+  RetryPolicy,
+  Trigger,
+  WorkflowEdge,
+  WorkflowNode,
+  WorkflowOptions,
+  WorkflowSchema,
+} from './workflow/schema.js';
+export { credential, secret } from './workflow/values.js';
+export type { Reference, References, Value } from './workflow/values.js';
 export { FuseWorker } from './worker.js';
 export type { Logger, WorkerOptions } from './worker.js';

@@ -35,6 +35,15 @@ pnpm build && pnpm test:e2e
 The engine must reach the examples on your machine, which is why it uses the host network. With Docker Desktop, turn host networking
 on in its settings.
 
+## The functions of the engine
+
+`packages/fuse/src/workflow/functions.ts` has the types of the functions that come with Fuse. A script writes it from a running engine. Run it
+after each release of Fuse, and do not edit the file:
+
+```bash
+FUSE_URL=http://localhost:9090 node scripts/generate-functions.mjs v0.38.0 && pnpm format
+```
+
 ## Code
 
 - The core has no dependencies. Only `src/node.ts` may use Node.js, and `pnpm types` checks this.

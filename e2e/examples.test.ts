@@ -3,7 +3,7 @@ import type { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { WorkflowFailedError } from '@open-source-cloud/fuse';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { client, url, workflow } from './support.js';
 
 const root = fileURLToPath(new URL('../examples/', import.meta.url));
@@ -106,5 +106,13 @@ describe('NestJS', () => {
       });
     await expect(refund(200)).resolves.toEqual({ receipt: 'Ana--500' });
     await expect(refund(-1)).rejects.toThrow('invalid input: lines.1.cents: must be a positive number');
+  });
+
+  test('runs a workflow that the builder wrote', async () => {
+    const input = { customer: 'Bia', lines: [{ sku: 'A', cents: 100 }] };
+    await vi.waitFor(async () => {
+      const receipt = await client.runWorkflow('example-refund', { input, timeout: 30_000 });
+      expect(receipt).toBe('Bia--100');
+    });
   });
 });

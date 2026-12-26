@@ -22,22 +22,22 @@ export interface PackageDescription {
   }[];
 }
 
-export interface PackageDefinition {
+export interface PackageDefinition<Id extends string = string, S extends Step = Step> {
   /** Such as `acme/erp`. Names under `fuse/` and `system` belong to the engine. */
-  id: string;
-  steps: readonly Step[];
+  id: Id;
+  steps: readonly S[];
   tags?: Record<string, string>;
 }
 
 /** The steps that a program offers to workflows. */
-export class FusePackage {
-  readonly id: string;
-  readonly steps: ReadonlyMap<string, Step>;
+export class FusePackage<Id extends string = string, S extends Step = Step> {
+  readonly id: Id;
+  readonly steps: ReadonlyMap<string, S>;
   readonly #tags: Record<string, string> | undefined;
 
-  constructor(definition: PackageDefinition) {
+  constructor(definition: PackageDefinition<Id, S>) {
     if (definition.id === '') throw new TypeError('fuse: a package needs an id');
-    const steps = new Map<string, Step>();
+    const steps = new Map<string, S>();
     for (const step of definition.steps) {
       if (steps.has(step.id))
         throw new TypeError(`fuse: the package ${definition.id} has two steps with the id ${step.id}`);
@@ -72,6 +72,8 @@ export class FusePackage {
   }
 }
 
-export function definePackage(definition: PackageDefinition): FusePackage {
+export function definePackage<const Id extends string, S extends Step>(
+  definition: PackageDefinition<Id, S>,
+): FusePackage<Id, S> {
   return new FusePackage(definition);
 }

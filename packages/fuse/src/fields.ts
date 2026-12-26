@@ -108,6 +108,35 @@ export function parametersOf(shape: Shape | undefined, side: 'input' | 'output')
   return { parameters, open: false };
 }
 
+/** The JSON Schema of what a shape takes, and whether other names are allowed. */
+export function jsonSchemaOf(shape: Shape): { schema: Record<string, unknown>; open: boolean } {
+  if (isStandardSchema(shape) || isJsonSchema(shape)) {
+    const { open } = parametersOf(shape, 'input');
+    return { schema: isStandardSchema(shape) ? describeSchema(shape, 'input') : { ...shape }, open };
+  }
+  const fields = Object.entries(shape).map(([name, given]) => [name, fieldOf(given)] as const);
+  return {
+    schema: {
+      type: 'object',
+      properties: Object.fromEntries(fields.map(([name, field]) => [name, schemaOfField(field)])),
+      required: fields
+        .filter(([, field]) => (field.required ?? true) && field.default === undefined)
+        .map(([name]) => name),
+    },
+    open: false,
+  };
+}
+
+function schemaOfField({ type, description, default: value }: Field): JsonSchema {
+  const item = type.replace('[]', '');
+  const schema = item === 'any' ? {} : { type: item };
+  return {
+    ...(type.endsWith('[]') ? { type: 'array', items: schema } : schema),
+    ...(description === undefined ? {} : { description }),
+    ...(value === undefined ? {} : { default: value }),
+  };
+}
+
 function fieldOf(given: FieldType | Field): Field {
   return typeof given === 'string' ? { type: given } : given;
 }

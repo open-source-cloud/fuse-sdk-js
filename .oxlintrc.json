@@ -24,7 +24,8 @@
         "allow": ["reflect-metadata"]
       }
     ],
-    "oxc/no-map-spread": "off"
+    "oxc/no-map-spread": "off",
+    "unicorn/no-thenable": "off"
   },
   "overrides": [
     {

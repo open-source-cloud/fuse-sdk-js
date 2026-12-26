@@ -73,6 +73,25 @@ the engine gets. For DTOs install `class-validator` and `class-transformer`; wit
 - A value that does not fit fails the step with the name of each field, such as `invalid input: lines.1.cents: must be a positive number`.
   The `retry` of the node applies, as with any error of a step.
 
+## Write workflows
+
+The [builder of the core package](https://github.com/open-source-cloud/fuse-sdk-js/tree/main/packages/fuse#write-workflows) works here too. The steps are
+methods, so give it their types. A DTO also works:
+
+```ts
+const { workflow } = workflows({
+  id: 'acme/billing',
+  steps: { 'refund-customer': { input: Refund, output: { receipt: 'string' } } },
+});
+
+export const refundWorkflow = workflow(
+  { id: 'refund', name: 'Refund a customer', input: { customer: 'string', lines: 'object[]' } },
+  (flow, { customer, lines }) => flow.run('refund', 'acme/billing/refund-customer', { customer, lines }),
+);
+```
+
+Save it with the injected `FuseClient`, or in your deploy: `await fuse.saveWorkflow(refundWorkflow)`.
+
 ## More options
 
 - **More than one package.** `@FusePackage('acme/stock')` on a class puts its steps in another package.
