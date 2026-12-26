@@ -1,9 +1,9 @@
 // Writes the types of the functions of the engine, from the list that a running engine gives:
-//   FUSE_URL=http://localhost:9090 node scripts/generate-functions.mjs v0.38.0
+//   FUSE_URL=http://localhost:9090 node scripts/generate-functions.mjs v0.39.0
 import { writeFile } from 'node:fs/promises';
 
 const [version] = process.argv.slice(2);
-if (version === undefined) throw new Error('say which version the engine is, such as v0.38.0');
+if (version === undefined) throw new Error('say which version the engine is, such as v0.39.0');
 const file = new URL('../packages/fuse/src/workflow/functions.ts', import.meta.url);
 const response = await fetch(new URL('/v1/packages', process.env.FUSE_URL ?? 'http://localhost:9090'));
 if (!response.ok) throw new Error(`the engine answered ${response.status}`);

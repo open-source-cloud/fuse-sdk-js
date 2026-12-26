@@ -56,26 +56,11 @@ jobs:
     needs: [check, e2e]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: prod
     permissions:
       contents: write
     outputs:
       version: ${{ steps.semantic.outputs.version }}
     steps:
-      # Before the version exists: without a token that works, there would be a release that nobody can install.
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-      - name: Check the npm token
-        run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::The environment prod has no secret NPM_TOKEN"
-            exit 1
-          fi
-          npm whoami || { echo "::error::npm refused NPM_TOKEN of the environment prod. It may have expired"; exit 1; }
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -107,6 +92,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --filter './packages/*' exec npm pkg set version="$VERSION"
-      - run: pnpm --filter './packages/*' publish --access public --provenance --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: pnpm --filter './packages/*' exec pnpm pack --pack-destination "$RUNNER_TEMP"
+      # npm knows this workflow as the trusted publisher of both packages, so there is no token.
+      # A package that is already there is skipped, so the job can run again after one of them failed.
+      - name: Publish on npm
+        run: |
+          for name in fuse fuse-nestjs; do
+            if npm view "@opensourcecloud/$name@$VERSION" version 2>/dev/null | grep -q .; then continue; fi
+            npm publish "$RUNNER_TEMP/opensourcecloud-$name-$VERSION.tgz" --access public
+          done

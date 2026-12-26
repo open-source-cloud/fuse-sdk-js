@@ -1,10 +1,10 @@
-// Generated from Fuse v0.38.0 by scripts/generate-functions.mjs. Do not edit.
+// Generated from Fuse v0.39.0 by scripts/generate-functions.mjs. Do not edit.
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the engine takes and gives values of any type here
 type Any = any;
 type Values = Record<string, Any>;
 
-/** The functions that come with Fuse v0.38.0, by name. */
+/** The functions that come with Fuse v0.39.0, by name. */
 export interface FuseFunctions {
   'fuse/pkg/a2a/cancel-task': {
     input: {
@@ -129,13 +129,15 @@ export interface FuseFunctions {
       /** Optional id of the person or thing the agent remembers across conversations, such as a customer id, usually mapped from the trigger. Questions and answers are kept, the ones that fit the message are given to the model, and it can search for more. Whoever chooses the id can read the memory through the agent, so take it from a source you trust (ADR-0074) */
       memory?: string;
       /** When over maxContextTokens: 'drop-oldest' (default) or 'summarize' (an extra LLM call summarizes dropped turns) */
-      contextStrategy?: string;
+      contextStrategy?: 'drop-oldest' | 'summarize';
       /** Optional MCP servers whose tools the agent may use: a list of {name, credential, tools, timeout}. credential is the id of a credential with url and token fields (the model never sees them); tools is an optional allowlist of tool names (empty offers all, up to 64); timeout is in seconds (default 30, max 300). Tools are offered as mcp__<name>__<tool> */
       mcpServers?: Any[];
       /** Optional functions offered as tools with some inputs fixed by the node: a list of {function, bind, name, description}. bind maps input names to values, usually credential references such as {{credential:reporting.dsn}}; bound inputs are hidden from the model and filled in by the engine. Lets an agent use functions that take a credential, such as fuse/pkg/sql/query with dsn bound. name and description are what the model reads, so one function, such as system/subworkflow, can be offered several times. Offered even when allowedTools does not list them */
       toolBindings?: Any[];
       /** Optional other agents this one may ask: a list of {schemaId, name, description}. Each is a workflow that takes message and contextId from its trigger and hands them to its own ai/agent node. name and description are what the model reads. The two agents share a conversation as long as this one's (ADR-0073) */
       agents?: Any[];
+      /** Optional. Lets the agent write workflows of its own, run them, read their runs and correct them: an object {timeout, maxRuns, turnOn}, which may be empty. timeout is the longest a run of such a workflow may take (default 10m, max 720h), maxRuns how many it may start in one run of the agent (default 20, max 200). Such a workflow can use only what the agent has as a tool, through allowedTools and toolBindings, and functions that choose, repeat, wait or compute. It starts by itself only with turnOn, an object {approval, minInterval, webhookToken}: the agent asks for a schedule or a webhook and the people in approval.approvers decide. approval takes the inputs of fuse/pkg/approval/request, such as approvers, language and emailFrom, minInterval is the shortest time between two starts of a schedule (default 1h), and webhookToken is a reference to the token callers of a webhook send, instead of an API key (ADR-0112) */
+      workflows?: Values;
       /** Optional list of {name,type,required,description} fields, which may be nested (docs/AI-DATA.md); when set the final output is a validated object matching this schema (ADR-0030) */
       outputSchema?: Any[];
     };
@@ -335,7 +337,7 @@ export interface FuseFunctions {
       /** Class B goes on up to this percentage. The rest is class C */
       b?: number;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -363,7 +365,7 @@ export interface FuseFunctions {
       /** Compare each item only with items that have the same values here, e.g. supplier or category */
       groupBy?: string[];
       /** difference (default) looks at how far a value is from the typical one. ratio looks at how many times larger or smaller it is, which suits prices and spending. It needs values above 0 */
-      scale?: string;
+      scale?: 'difference' | 'ratio';
       /** How unusual a value must be. Lower finds more, higher finds less */
       limit?: number;
       /** Leave out values within this percentage of the typical one, e.g. 5 */
@@ -377,7 +379,7 @@ export interface FuseFunctions {
       /** Field that receives what was found */
       as?: string;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -437,9 +439,9 @@ export interface FuseFunctions {
       /** Field with the numbers to forecast. Not needed with op count */
       field?: string;
       /** Length of a period: month (default), week (from Monday) or day */
-      every?: string;
+      every?: 'month' | 'week' | 'day';
       /** How the items of a period become one number: sum (default), count, avg, or last for balances */
-      op?: string;
+      op?: 'sum' | 'count' | 'avg' | 'last';
       /** How many periods to forecast */
       periods?: number;
       /** Make one forecast for each value of these fields, e.g. product */
@@ -487,7 +489,7 @@ export interface FuseFunctions {
       /** The same as a percentage of the left amount, e.g. 5 for card fees of up to 5%. The larger of the two is used */
       tolerancePercent?: number;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -545,7 +547,7 @@ export interface FuseFunctions {
       /** Field with how long a job takes */
       duration: string;
       /** Unit of duration and setup: hours (default) or minutes */
-      unit?: string;
+      unit?: 'hours' | 'minutes';
       /** Field with when a job must be ready. A date without a time is the end of that day */
       due?: string;
       /** Field with how much a late hour of this job counts. Default 1 */
@@ -597,7 +599,7 @@ export interface FuseFunctions {
       /** Value B goes on up to this percentage. The rest is value C */
       b?: number;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -629,11 +631,11 @@ export interface FuseFunctions {
       /** Time to answer, e.g. 30m, 72h. Up to 720h */
       expiresIn?: string;
       /** fail (default): a rejection or an expired request fails the node. continue: the node succeeds and its edges choose the path by approved */
-      onReject?: string;
+      onReject?: 'fail' | 'continue';
       /** Language of the messages and the page: en or pt-BR */
-      language?: string;
+      language?: 'en' | 'pt-BR';
       /** smtp (default), resend or cloudflare, as in email/send */
-      emailDriver?: string;
+      emailDriver?: 'smtp' | 'resend' | 'cloudflare';
       /** Sender. Required to ask by e-mail */
       emailFrom?: string;
       /** smtp: server host */
@@ -641,7 +643,7 @@ export interface FuseFunctions {
       /** smtp: port */
       emailPort?: number;
       /** smtp: starttls (default), tls or none */
-      emailSecurity?: string;
+      emailSecurity?: 'starttls' | 'tls' | 'none';
       /** smtp: user. Map it from a credential */
       emailUsername?: string;
       /** smtp: password. Map it from a credential */
@@ -685,7 +687,7 @@ export interface FuseFunctions {
       /** Which files to read, by name without folder: *.xml. Case is ignored */
       match?: string;
       /** Text encoding: utf-8 (default), latin1 (ISO-8859-1) or windows-1252 */
-      encoding?: string;
+      encoding?: 'utf-8' | 'latin1' | 'windows-1252';
     };
     output: {
       /** The files read, in the order of the ZIP: name (with folder), size in bytes and text */
@@ -785,7 +787,7 @@ export interface FuseFunctions {
       /** Object key (path in the bucket) */
       key: string;
       /** GET to download or PUT to upload (default GET) */
-      method?: string;
+      method?: 'GET' | 'PUT';
       /** Seconds the URL stays valid (default 900, max 604800) */
       expiresIn?: number;
       /** Use path style URLs (bucket in the path), needed by most S3 compatible services */
@@ -995,7 +997,7 @@ export interface FuseFunctions {
       /** Object key (path in the bucket) */
       key: string;
       /** GET to download or PUT to upload (default GET) */
-      method?: string;
+      method?: 'GET' | 'PUT';
       /** Seconds the URL stays valid (default 900, max 604800) */
       expiresIn?: number;
       /** Storage account connection string. Map it from a credential */
@@ -2381,7 +2383,7 @@ export interface FuseFunctions {
       /** Whose memories these are, such as a customer id */
       profile: string;
       /** Only this type: fact, event, instruction or task */
-      type?: string;
+      type?: 'fact' | 'event' | 'instruction' | 'task';
       /** Only this conversation */
       sessionId?: string;
       /** Memories per page */
@@ -2409,7 +2411,7 @@ export interface FuseFunctions {
       /** What to look for */
       query: string;
       /** Length of the answer: short, medium or long */
-      responseLength?: string;
+      responseLength?: 'short' | 'medium' | 'long';
       /** Cloudflare account id */
       accountId: string;
       /** Cloudflare API token. Map it from a credential */
@@ -2676,7 +2678,7 @@ export interface FuseFunctions {
   'fuse/pkg/cloudflare/api/request': {
     input: {
       /** GET, POST, PUT, PATCH or DELETE (default GET) */
-      method?: string;
+      method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
       /** Path of the API, such as /accounts/{accountId}/pages/projects */
       path: string;
       /** Query parameters */
@@ -2730,7 +2732,7 @@ export interface FuseFunctions {
       /** HTML to open instead of an address */
       html?: string;
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -2776,7 +2778,7 @@ export interface FuseFunctions {
       /** HTML to open instead of an address */
       html?: string;
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -2882,7 +2884,7 @@ export interface FuseFunctions {
       /** False reads pages without a browser */
       render?: boolean;
       /** Where pages come from: all, sitemaps or links (default all) */
-      source?: string;
+      source?: 'all' | 'sitemaps' | 'links';
       /** Any other field of the Cloudflare API for this call */
       options?: Values;
       /** Cloudflare account id. Map it from a credential */
@@ -2910,7 +2912,7 @@ export interface FuseFunctions {
       /** API key of the model's provider. Map it from a credential */
       modelKey?: string;
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -2960,7 +2962,7 @@ export interface FuseFunctions {
       /** Leave out links to other sites (default false) */
       excludeExternal?: boolean;
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -3008,7 +3010,7 @@ export interface FuseFunctions {
       /** HTML to open instead of an address */
       html?: string;
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -3062,7 +3064,7 @@ export interface FuseFunctions {
       /** Margins: {top, right, bottom, left}, such as 1cm */
       margin?: Values;
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -3144,7 +3146,7 @@ export interface FuseFunctions {
       /** CSS selectors of the elements to read */
       selectors: Any[];
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -3196,11 +3198,11 @@ export interface FuseFunctions {
       /** Only this element */
       selector?: string;
       /** png, jpeg or webp (default png) */
-      type?: string;
+      type?: 'png' | 'jpeg' | 'webp';
       /** 0 to 100, for jpeg and webp */
       quality?: number;
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -3276,7 +3278,7 @@ export interface FuseFunctions {
       /** What to return from one visit: content, screenshot, markdown, accessibilityTree, pdf, links, scrape, json (default content and screenshot) */
       formats?: Any[];
       /** When the page counts as open: load, domcontentloaded, networkidle0 or networkidle2 (default domcontentloaded) */
-      waitUntil?: string;
+      waitUntil?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
       /** Wait until this CSS selector is on the page */
       waitForSelector?: string;
       /** Milliseconds to wait after the page opened */
@@ -3819,7 +3821,7 @@ export interface FuseFunctions {
       /** Secret access key of an R2 token. Map it from a credential */
       secretAccessKey?: string;
       /** Jurisdiction of the bucket, when it was created with one: eu, us or fedramp */
-      jurisdiction?: string;
+      jurisdiction?: 'eu' | 'us' | 'fedramp';
     };
     output: {
       /** Object key deleted */
@@ -3843,7 +3845,7 @@ export interface FuseFunctions {
       /** Secret access key of an R2 token. Map it from a credential */
       secretAccessKey?: string;
       /** Jurisdiction of the bucket, when it was created with one: eu, us or fedramp */
-      jurisdiction?: string;
+      jurisdiction?: 'eu' | 'us' | 'fedramp';
     };
     output: {
       /** Object store key the object was saved to */
@@ -3875,7 +3877,7 @@ export interface FuseFunctions {
       /** Secret access key of an R2 token. Map it from a credential */
       secretAccessKey?: string;
       /** Jurisdiction of the bucket, when it was created with one: eu, us or fedramp */
-      jurisdiction?: string;
+      jurisdiction?: 'eu' | 'us' | 'fedramp';
     };
     output: {
       /** Objects: key, size, updated, contentType, etag */
@@ -3909,7 +3911,7 @@ export interface FuseFunctions {
       /** Secret access key of an R2 token. Map it from a credential */
       secretAccessKey?: string;
       /** Jurisdiction of the bucket, when it was created with one: eu, us or fedramp */
-      jurisdiction?: string;
+      jurisdiction?: 'eu' | 'us' | 'fedramp';
     };
     output: {
       /** Object key written */
@@ -3925,7 +3927,7 @@ export interface FuseFunctions {
       /** Object key (path in the bucket) */
       key: string;
       /** GET to download or PUT to upload (default GET) */
-      method?: string;
+      method?: 'GET' | 'PUT';
       /** Seconds the URL stays valid (default 900, max 604800) */
       expiresIn?: number;
       /** Cloudflare account id */
@@ -3937,7 +3939,7 @@ export interface FuseFunctions {
       /** Secret access key of an R2 token. Map it from a credential */
       secretAccessKey?: string;
       /** Jurisdiction of the bucket, when it was created with one: eu, us or fedramp */
-      jurisdiction?: string;
+      jurisdiction?: 'eu' | 'us' | 'fedramp';
     };
     output: {
       /** The signed URL */
@@ -4108,7 +4110,7 @@ export interface FuseFunctions {
       /** Address to scan */
       url: string;
       /** Unlisted, or Public to show the scan in Cloudflare's public listings (default Unlisted) */
-      visibility?: string;
+      visibility?: 'Unlisted' | 'Public';
       /** Country to scan from, as two letters */
       country?: string;
       /** Cloudflare account id */
@@ -4128,7 +4130,7 @@ export interface FuseFunctions {
       /** Id of the scan */
       scanId: string;
       /** desktop, mobile or tablet (default desktop) */
-      resolution?: string;
+      resolution?: 'desktop' | 'mobile' | 'tablet';
       /** Object store key to save the content to. When empty it is returned inline (up to 1 MiB) */
       file?: string;
       /** Cloudflare account id */
@@ -4226,7 +4228,7 @@ export interface FuseFunctions {
       /** Return the values of each match (default false) */
       returnValues?: boolean;
       /** Metadata to return: none, indexed or all (default none) */
-      returnMetadata?: string;
+      returnMetadata?: 'none' | 'indexed' | 'all';
       /** Cloudflare account id */
       accountId: string;
       /** Cloudflare API token. Map it from a credential */
@@ -4279,7 +4281,7 @@ export interface FuseFunctions {
       /** Id of the instance */
       instanceId: string;
       /** pause, resume, terminate or restart */
-      action: string;
+      action: 'pause' | 'resume' | 'terminate' | 'restart';
       /** Cloudflare account id */
       accountId: string;
       /** Cloudflare API token. Map it from a credential */
@@ -4343,7 +4345,7 @@ export interface FuseFunctions {
       /** What to compute per group: a list of {op, field, as}. op is count, countDistinct, sum, avg, min, max, first, last or list. as is the name of the result, by default op_field */
       values: Any[];
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4395,7 +4397,7 @@ export interface FuseFunctions {
       /** Instead of lists: a list of rowsFile outputs, to put large sets of rows one after the other */
       rowsFiles?: Any[];
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4417,9 +4419,9 @@ export interface FuseFunctions {
       /** Fields to convert: a list of {field, type}. type is string, int, number, bool, date (2026-12-23) or datetime (RFC 3339). Optional: decimal ("." or ",", the decimal separator of the text), format (how the date is written, e.g. DD/MM/YYYY or DD/MM/YYYY HH:mm), timezone (of a date without one, e.g. America/Sao_Paulo) and default (used when the value is missing, null or empty) */
       fields: Any[];
       /** What to do with an item that fails: fail (default) stops the node, skip leaves the item out and lists it in errors */
-      onError?: string;
+      onError?: 'fail' | 'skip';
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4453,7 +4455,7 @@ export interface FuseFunctions {
       /** Keep items whose list is empty or missing, without an entry */
       keepEmpty?: boolean;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4475,13 +4477,13 @@ export interface FuseFunctions {
       /** Fields to fill where they are missing, null or empty text */
       fields: string[];
       /** value (default) writes value, previous repeats the last value before it, mean writes the average of the field */
-      method?: string;
+      method?: 'value' | 'previous' | 'mean';
       /** What to write with method value */
       value?: Any;
       /** With previous and mean: fields that form the groups the value is taken from */
       groupBy?: string[];
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4507,9 +4509,9 @@ export interface FuseFunctions {
       /** Extra values the expressions can read as values.NAME */
       values?: Values;
       /** What to do with an item that fails: fail (default) stops the node, skip leaves the item out and lists it in errors */
-      onError?: string;
+      onError?: 'fail' | 'skip';
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4543,11 +4545,11 @@ export interface FuseFunctions {
       /** Fields that match the two lists: a field name, or {left, right} when the names differ. The text "1" and the number 1 do not match: use convert first */
       on: Any[];
       /** Which items to return: inner (default, matches only), left (every left item), right (every right item), full (every item) or anti (left items without a match) */
-      type?: string;
+      type?: 'inner' | 'left' | 'right' | 'full' | 'anti';
       /** Added to the name of right fields that also exist on the left */
       rightPrefix?: string;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4581,9 +4583,9 @@ export interface FuseFunctions {
       /** Extra values the expressions can read as values.NAME */
       values?: Values;
       /** What to do with an item that fails: fail (default) stops the node, skip leaves the item out and lists it in errors */
-      onError?: string;
+      onError?: 'fail' | 'skip';
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4609,7 +4611,7 @@ export interface FuseFunctions {
       /** Instead of first and second: a list of objects, where later ones win */
       objects?: Any[];
       /** deep (default) also merges objects inside objects, shallow replaces them. Lists are always replaced */
-      mode?: string;
+      mode?: 'deep' | 'shallow';
       /** Ignore null fields, so they do not erase an earlier value */
       skipNull?: boolean;
     };
@@ -4645,7 +4647,7 @@ export interface FuseFunctions {
       /** New names, as {field: newName} */
       rename?: Values;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4671,9 +4673,9 @@ export interface FuseFunctions {
       /** Field to compute in each cell. Not needed for count */
       field?: string;
       /** What to compute: sum (default), count, countDistinct, avg, min, max, first, last or list */
-      op?: string;
+      op?: 'sum' | 'count' | 'countDistinct' | 'avg' | 'min' | 'max' | 'first' | 'last' | 'list';
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4699,7 +4701,7 @@ export interface FuseFunctions {
       /** Another number gives another sample. The same one always gives the same sample */
       seed?: number;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4723,7 +4725,7 @@ export interface FuseFunctions {
       /** How many items to return after that. Default: all */
       limit?: number;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4745,9 +4747,9 @@ export interface FuseFunctions {
       /** Fields to sort by, first one first: a field name, or {field, order} with order asc (default) or desc. Not needed when the items are plain values */
       by?: Any[];
       /** asc (default) or desc, for the fields in by that do not set their own */
-      order?: string;
+      order?: 'asc' | 'desc';
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4785,9 +4787,9 @@ export interface FuseFunctions {
       /** Fields that make an item the same as another. Default: the whole item */
       by?: string[];
       /** Which of the repeated items stays: first (default) or last */
-      keep?: string;
+      keep?: 'first' | 'last';
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4819,7 +4821,7 @@ export interface FuseFunctions {
       /** Also write a row for a missing or null value */
       keepNull?: boolean;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4843,7 +4845,7 @@ export interface FuseFunctions {
       /** First turn flat rows into the objects of the model: address.city goes into address, and text is read as the type of its field. Off by default, so a value of the wrong type is an error */
       shape?: boolean;
       /** What to do with an item that fails: fail (default) stops the node, skip leaves the item out and lists it in errors */
-      onError?: string;
+      onError?: 'fail' | 'skip';
     };
     output: {
       /** The resulting list */
@@ -4869,7 +4871,7 @@ export interface FuseFunctions {
       /** What to add to each item, in the order the items come (use sort first): a list of {op, field, size, as}. op is rowNumber, previous, change, percentChange, cumulativeSum, movingSum, movingAvg, movingMin or movingMax. size is how many items back previous, change and percentChange look (default 1), or how many items a moving op covers, with the current one. as is the name of the result, by default op_field */
       values: Any[];
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -4923,7 +4925,7 @@ export interface FuseFunctions {
       /** Number the pages */
       pageNumbers?: boolean;
       /** a4 or letter */
-      pageSize?: string;
+      pageSize?: 'a4' | 'letter';
       /** Turn the page sideways */
       landscape?: boolean;
       /** Text at the top of each page */
@@ -4957,7 +4959,7 @@ export interface FuseFunctions {
       /** Number the pages */
       pageNumbers?: boolean;
       /** a4 or letter */
-      pageSize?: string;
+      pageSize?: 'a4' | 'letter';
       /** Turn the page sideways */
       landscape?: boolean;
       /** Text at the top of each page */
@@ -5004,6 +5006,106 @@ export interface FuseFunctions {
       slides: number;
     };
   };
+  'fuse/pkg/elevenlabs/music': {
+    input: {
+      /** API key from the ElevenLabs settings. Map it from a credential */
+      apiKey: string;
+      /** The music to make: style, instruments, mood and beats per minute. Needed unless params has a composition_plan */
+      prompt?: string;
+      /** Seconds, 3 to 600. Without it, the model chooses */
+      duration?: number;
+      /** Makes music without singing */
+      instrumental?: boolean;
+      /** ID of the model */
+      model?: string;
+      /** Other fields of the request, with the names of the ElevenLabs API, such as {"seed": 7} */
+      params?: Values;
+      /** Key to write to. It ends with .mp3 */
+      output: string;
+    };
+    output: {
+      /** Key of the audio */
+      file: string;
+      /** What ElevenLabs charged, when it says so */
+      credits: number;
+      /** ElevenLabs' id of the request */
+      requestId: string;
+    };
+  };
+  'fuse/pkg/elevenlabs/soundEffect': {
+    input: {
+      /** API key from the ElevenLabs settings. Map it from a credential */
+      apiKey: string;
+      /** The sound to make, such as: heavy door closing in an empty hall */
+      prompt: string;
+      /** Seconds, 0.5 to 30. Without it, the model chooses */
+      duration?: number;
+      /** Makes a sound that can repeat without a gap */
+      loop?: boolean;
+      /** ID of the model */
+      model?: string;
+      /** Other fields of the request, with the names of the ElevenLabs API, such as {"seed": 7} */
+      params?: Values;
+      /** Key to write to. It ends with .mp3 or .wav. ElevenLabs gives .wav to the Pro plan and up */
+      output: string;
+    };
+    output: {
+      /** Key of the audio */
+      file: string;
+      /** What ElevenLabs charged, when it says so */
+      credits: number;
+      /** ElevenLabs' id of the request */
+      requestId: string;
+    };
+  };
+  'fuse/pkg/elevenlabs/speech': {
+    input: {
+      /** API key from the ElevenLabs settings. Map it from a credential */
+      apiKey: string;
+      /** What to say. The v3 and v4 models follow directions in brackets, such as [whispers] */
+      text: string;
+      /** ID of the voice. The function voices lists them */
+      voice: string;
+      /** ID of the model */
+      model?: string;
+      /** A longer text fails before anything is made or charged. Up to 10000 */
+      maxCharacters?: number;
+      /** Characters in each caption, at most. 1 gives one caption for each word */
+      captionLength?: number;
+      /** Other fields of the request, with the names of the ElevenLabs API, such as {"seed": 7} */
+      params?: Values;
+      /** Key to write to. It ends with .mp3 or .wav. ElevenLabs gives .wav to the Pro plan and up */
+      output: string;
+    };
+    output: {
+      /** Seconds until the last word ends */
+      duration: number;
+      /** What is said and when, as start, end and text. It fits the input captions of media/render */
+      captions: Values[];
+      /** Key of the audio */
+      file: string;
+      /** What ElevenLabs charged, when it says so */
+      credits: number;
+      /** ElevenLabs' id of the request */
+      requestId: string;
+    };
+  };
+  'fuse/pkg/elevenlabs/voices': {
+    input: {
+      /** API key from the ElevenLabs settings. Map it from a credential */
+      apiKey: string;
+      /** Words in the name, the description or the labels */
+      search?: string;
+      /** Language of the voice, such as pt */
+      language?: string;
+      /** Up to 100 */
+      limit?: number;
+    };
+    output: {
+      /** The voices of the account, with id, name, category, description, labels and previewUrl */
+      voices: Values[];
+    };
+  };
   'fuse/pkg/email/parse': {
     input: {
       /** The raw message (RFC 5322), e.g. from an inbound webhook */
@@ -5041,7 +5143,7 @@ export interface FuseFunctions {
   'fuse/pkg/email/send': {
     input: {
       /** smtp (default), resend or cloudflare */
-      driver?: string;
+      driver?: 'smtp' | 'resend' | 'cloudflare';
       /** Sender, e.g. Loja <pedidos@loja.com.br> */
       from: string;
       /** Recipients: a list, or a comma separated string */
@@ -5067,7 +5169,7 @@ export interface FuseFunctions {
       /** smtp: port (587 with starttls, 465 with tls) */
       port?: number;
       /** smtp: starttls (default), tls or none */
-      security?: string;
+      security?: 'starttls' | 'tls' | 'none';
       /** smtp: user. Map it from a credential */
       username?: string;
       /** smtp: password. Map it from a credential */
@@ -5235,7 +5337,7 @@ export interface FuseFunctions {
       /** Object key (path in the bucket) */
       key: string;
       /** GET to download or PUT to upload (default GET) */
-      method?: string;
+      method?: 'GET' | 'PUT';
       /** Seconds the URL stays valid (default 900, max 604800) */
       expiresIn?: number;
       /** Service account key JSON. Map it from a credential; required unless the server allows ambient credentials or points at an emulator */
@@ -5442,6 +5544,52 @@ export interface FuseFunctions {
       link: string;
     };
   };
+  'fuse/pkg/higgsfield/estimate': {
+    input: {
+      /** Key id and key secret from console.higgsfield.ai, joined by a colon. Map it from a credential */
+      apiKey: string;
+      /** Endpoint ID of the model, from its page in https://docs.higgsfield.ai, such as meta/muse-image-2.0/text-to-image */
+      model: string;
+      /** What to make. It is sent as the parameter prompt */
+      prompt?: string;
+      /** Other parameters of the model, from its page, such as {"aspect_ratio": "9:16"} */
+      params?: Values;
+      /** Files the model works on: the parameter that takes the address, and a file key or a list of keys, such as {"image_urls": ["ads/product.png"]}. PNG, JPEG, WebP, GIF, WAV or MP4 */
+      files?: Values;
+    };
+    output: {
+      /** Price of the generation in US dollars */
+      usd: number;
+    };
+  };
+  'fuse/pkg/higgsfield/generate': {
+    input: {
+      /** Key id and key secret from console.higgsfield.ai, joined by a colon. Map it from a credential */
+      apiKey: string;
+      /** Endpoint ID of the model, from its page in https://docs.higgsfield.ai, such as meta/muse-image-2.0/text-to-image */
+      model: string;
+      /** What to make. It is sent as the parameter prompt */
+      prompt?: string;
+      /** Other parameters of the model, from its page, such as {"aspect_ratio": "9:16"} */
+      params?: Values;
+      /** Files the model works on: the parameter that takes the address, and a file key or a list of keys, such as {"image_urls": ["ads/product.png"]}. PNG, JPEG, WebP, GIF, WAV or MP4 */
+      files?: Values;
+      /** The most this generation may cost, in US dollars. The price is asked first, and nothing is made or charged when it is higher */
+      maxUsd: number;
+      /** Key to write to, such as ads/scene-1. The extension comes from the file that was made, and several files get -1, -2 and so on */
+      output: string;
+    };
+    output: {
+      /** Key of the first file */
+      file: string;
+      /** Keys of all files */
+      files: string[];
+      /** Price in US dollars, as Higgsfield gave it before the generation */
+      usd: number;
+      /** Higgsfield's id of the generation */
+      requestId: string;
+    };
+  };
   'fuse/pkg/http/download': {
     input: {
       /** The http or https URL to download */
@@ -5489,25 +5637,29 @@ export interface FuseFunctions {
       /** The path to request */
       path: string;
       /** The HTTP method to use */
-      method: string;
+      method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
       /** The body of the request */
       body?: string;
       /** HTTP request headers as a map (JSON object) */
       headers?: Values;
       /** The timeout of the request */
       timeout?: number;
+      /** Return the body in the output text, in UTF-8, instead of in body. A binary answer fails the node */
+      asText?: boolean;
       /** Header that carries the key of the step in POST and PATCH requests, the same when the step runs again, so that the service does the work once. Some services use another name, such as X-Idempotency-Key. "none" sends no key */
       idempotencyHeader?: string;
     };
     output: {
-      /** The raw body of the response */
+      /** The raw body of the response. Empty with asText */
       body: Any;
       /** The status of the response */
       status: number;
       /** The headers of the response */
       headers: Record<string, string>;
-      /** The JSON body of the response parsed as map[string]any, if the body is not valid JSON, the value will be nil */
-      json: Values;
+      /** The body as text in UTF-8, only with asText */
+      text: string;
+      /** The parsed body when the response says it is JSON: an object, a list or a single value. An empty object when it is not JSON */
+      json: Any;
     };
   };
   'fuse/pkg/logic/if': {
@@ -5592,6 +5744,223 @@ export interface FuseFunctions {
       count: number;
     };
   };
+  'fuse/pkg/media/animate': {
+    input: {
+      /** Key to write the video to. It ends with .mp4 */
+      output: string;
+      /** A ready animation: reel (default reel). Its texts and scenes go in data */
+      template?: 'reel';
+      /** A page of your own instead of the template: its HTML, or the key of an .html file. It animates with CSS or JavaScript, and reads window.fuse. Google Fonts work by their usual address */
+      html?: string;
+      /** What the page shows. It is window.fuse.data */
+      data?: Values;
+      /** Files the page may use, as name and key, such as {"photo.jpg": "shorts/photo.jpg"}. The page finds them at files/<name>. Besides Google Fonts, it reaches nothing else */
+      files?: Values;
+      /** Seconds. Required for a page that does not set fuse.duration */
+      duration?: number;
+      /** Shape: 9:16 (default), 16:9, 1:1 or 4:5. The shorter side of the page has 1080 CSS pixels */
+      aspect?: '9:16' | '16:9' | '1:1' | '4:5';
+      /** Pixels of the shorter side of the video, 240 to 2160 (default 1080) */
+      resolution?: number;
+      /** Frames per second, 10 to 60 (default 30) */
+      fps?: number;
+      /** Pictures in each frame, 1 to 16 (default 1). With 4 or more, fast movement gets the blur of a camera, and the work takes as many times longer. The templates have it already */
+      blur?: number;
+    };
+    output: {
+      /** Key the video was written to */
+      file: string;
+      /** Seconds */
+      duration: number;
+      /** Width in pixels */
+      width: number;
+      /** Height in pixels */
+      height: number;
+      /** Size in bytes */
+      size: number;
+    };
+  };
+  'fuse/pkg/media/audio': {
+    input: {
+      /** The sounds to join, in order, up to 100. Each is the key of an audio or a video, or an object with file and optional start (second), duration (seconds) and volume (0 to 2) */
+      files: Any[];
+      /** Key to write to. It ends with .mp3, .m4a, .wav, .flac or .ogg, which decides the format */
+      output: string;
+      /** Loudness in LUFS, -40 to -5, such as -14 for video sites or -16 for podcasts (default 0, which leaves it as it is) */
+      loudness?: number;
+      /** 1 for mono or 2 for stereo (default 2) */
+      channels?: number;
+      /** In Hz (default 48000). Speech recognition often wants 16000 and one channel */
+      sampleRate?: number;
+    };
+    output: {
+      /** Key the audio was written to */
+      file: string;
+      /** Seconds */
+      duration: number;
+      /** Size in bytes */
+      size: number;
+    };
+  };
+  'fuse/pkg/media/frame': {
+    input: {
+      /** Key of the video */
+      file: string;
+      /** Key to write the image to. It ends with .png, .jpg or .webp, which decides the format */
+      output: string;
+      /** Second of the video to take (default 0) */
+      at?: number;
+      /** Width in pixels (default the width of the video) */
+      width?: number;
+      /** Of .jpg and .webp, 1 to 100 (default 90) */
+      quality?: number;
+    };
+    output: {
+      /** Key the image was written to */
+      file: string;
+      /** Width in pixels */
+      width: number;
+      /** Height in pixels */
+      height: number;
+      /** Size in bytes */
+      size: number;
+    };
+  };
+  'fuse/pkg/media/image': {
+    input: {
+      /** Key of the image: PNG, JPEG or WebP */
+      file: string;
+      /** Key to write to. It ends with .png, .jpg or .webp, which decides the format */
+      output: string;
+      /** Width in pixels. With only one of width and height, the image keeps its shape */
+      width?: number;
+      /** Height in pixels */
+      height?: number;
+      /** With both sides: crop fills the frame and cuts the rest (default), pad shows the whole image over background, blur shows it over a blurred copy */
+      fit?: 'crop' | 'pad' | 'blur';
+      /** Color behind the image, such as #ffffff (default #000000). Transparent parts show it */
+      background?: string;
+      /** Of .jpg and .webp, 1 to 100 (default 90) */
+      quality?: number;
+      /** Key of an image to put over a corner. A PNG or WebP may have transparent parts */
+      logo?: string;
+      /** top-right (default), top-left, bottom-right or bottom-left */
+      logoPosition?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
+      /** Width of the logo as a percentage of the picture, 1 to 100 (default 15) */
+      logoWidth?: number;
+    };
+    output: {
+      /** Key the image was written to */
+      file: string;
+      /** Width in pixels */
+      width: number;
+      /** Height in pixels */
+      height: number;
+      /** Size in bytes */
+      size: number;
+    };
+  };
+  'fuse/pkg/media/info': {
+    input: {
+      /** Object store key of a video, an audio or an image, relative to files/ */
+      file: string;
+    };
+    output: {
+      /** video, audio or image */
+      kind: string;
+      /** Seconds, 0 for an image */
+      duration: number;
+      /** Width of the picture in pixels */
+      width: number;
+      /** Height of the picture in pixels */
+      height: number;
+      /** Frames per second */
+      fps: number;
+      /** Whether there is sound */
+      hasAudio: boolean;
+      /** Such as h264, hevc or png */
+      videoCodec: string;
+      /** Such as aac or mp3 */
+      audioCodec: string;
+      /** Of the sound, in Hz */
+      sampleRate: number;
+      /** Of the sound: 1 mono, 2 stereo */
+      channels: number;
+    };
+  };
+  'fuse/pkg/media/render': {
+    input: {
+      /** The pictures in order, up to 100. Each is a file key, or an object with file (a video or an image) and optional start (second of the clip), duration (seconds; default the voice, the rest of the clip, or 4 for an image), voice (key of a narration for this scene), caption (text shown while the scene speaks), volume of the clip (0 to 2, default 1), fit (crop, pad or blur) and motion of an image (none, zoom-in or zoom-out) */
+      scenes: Any[];
+      /** Key to write the video to. It ends with .mp4 */
+      output: string;
+      /** Shape: 9:16 (default), 16:9, 1:1 or 4:5 */
+      aspect?: '9:16' | '16:9' | '1:1' | '4:5';
+      /** Pixels of the shorter side, 240 to 2160 (default 1080). Above 1440, the server needs MEDIA_MAX_MEMORY_MB of 2048 */
+      resolution?: number;
+      /** Frames per second, 10 to 60 (default 30) */
+      fps?: number;
+      /** How pictures of another shape fill the frame: crop cuts the sides (default), pad shows background, blur shows a blurred copy */
+      fit?: 'crop' | 'pad' | 'blur';
+      /** How images move: none (default), zoom-in or zoom-out */
+      motion?: 'none' | 'zoom-in' | 'zoom-out';
+      /** Color behind pictures, such as #ffffff (default #000000) */
+      background?: string;
+      /** Between scenes: none, fade, dissolve, fade-black, fade-white, slide-left, slide-right, slide-up, slide-down, wipe-left, wipe-right, circle, zoom (default none) */
+      transition?:
+        | 'none'
+        | 'fade'
+        | 'dissolve'
+        | 'fade-black'
+        | 'fade-white'
+        | 'slide-left'
+        | 'slide-right'
+        | 'slide-up'
+        | 'slide-down'
+        | 'wipe-left'
+        | 'wipe-right'
+        | 'circle'
+        | 'zoom';
+      /** Seconds, 0.1 to 3 (default 0.5) */
+      transitionDuration?: number;
+      /** Key of a narration for the whole video. The last scene stays until it ends */
+      voice?: string;
+      /** Key of the music. It repeats until the end */
+      music?: string;
+      /** 0 to 2 (default 0.3) */
+      musicVolume?: number;
+      /** Lower the music while a voice speaks (default true) */
+      ducking?: boolean;
+      /** Loudness of the whole video in LUFS, -40 to -5 (default -14, as YouTube). 0 leaves it as it is */
+      loudness?: number;
+      /** Key of an .srt or .vtt file, or a list of objects with start, end and text */
+      captions?: Any;
+      /** Optional position (bottom, middle, top), size (percentage of the shorter side, default 6), color, outline, uppercase and font (the name of a font of Google Fonts, or the key of a .ttf or .otf file) */
+      captionStyle?: Values;
+      /** Key of an image to put over a corner. A PNG or WebP may have transparent parts */
+      logo?: string;
+      /** top-right (default), top-left, bottom-right or bottom-left */
+      logoPosition?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
+      /** Width of the logo as a percentage of the picture, 1 to 100 (default 15) */
+      logoWidth?: number;
+    };
+    output: {
+      /** Key the video was written to */
+      file: string;
+      /** Seconds */
+      duration: number;
+      /** Width in pixels */
+      width: number;
+      /** Height in pixels */
+      height: number;
+      /** Whether there is sound */
+      hasAudio: boolean;
+      /** Size in bytes */
+      size: number;
+      /** Scenes: start and duration of each in the video, in seconds */
+      scenes: Any[];
+    };
+  };
   'fuse/pkg/ocr/datalab': {
     input: {
       /** Datalab API key. Map it from a credential */
@@ -5603,7 +5972,7 @@ export interface FuseFunctions {
       /** Pages to use, 1 based, e.g. 1-3,7 or 5- (default all) */
       pages?: string;
       /** lite, fast, balanced (default) or accurate */
-      mode?: string;
+      mode?: 'lite' | 'fast' | 'balanced' | 'accurate';
       /** Object store key to write the text to. The result then has file, and no text or pages */
       output?: string;
       /** Write a line {N} and 48 dashes before each page, N from 0 */
@@ -5641,7 +6010,7 @@ export interface FuseFunctions {
       /** JSON Schema of the data to extract */
       schema: Values;
       /** fast, balanced (default) or accurate */
-      mode?: string;
+      mode?: 'fast' | 'balanced' | 'accurate';
     };
     output: {
       /** The extracted data */
@@ -5826,6 +6195,8 @@ export interface FuseFunctions {
       output?: string;
       /** Write a line {N} and 48 dashes before each page, N from 0 */
       pageMarkers?: boolean;
+      /** Read the columns of a page one after the other, by their position. Without it the text comes in the order the file stores it, which can have the right column first */
+      columns?: boolean;
     };
     output: {
       /** The text of the pages */
@@ -5921,7 +6292,7 @@ export interface FuseFunctions {
       /** Path of the call, such as /logs */
       path: string;
       /** GET (default), POST, PUT, PATCH or DELETE */
-      method?: string;
+      method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
       /** Query parameters */
       query?: Values;
       /** JSON body, with the field names of Resend */
@@ -5975,7 +6346,7 @@ export interface FuseFunctions {
       /** What follows what, as {from, to, type} */
       connections: Any[];
       /** enabled or disabled (default) */
-      status?: string;
+      status?: 'enabled' | 'disabled';
       /** Resend API key. Map it from a credential */
       apiKey: string;
     };
@@ -6053,7 +6424,7 @@ export interface FuseFunctions {
   'fuse/pkg/resend/automations/list': {
     input: {
       /** enabled, disabled or draining */
-      status?: string;
+      status?: 'enabled' | 'disabled' | 'draining';
       /** How many to return, 1 to 100. Resend's default is 20 */
       limit?: number;
       /** Return the page after this id. Map it from next of the page before */
@@ -6137,7 +6508,7 @@ export interface FuseFunctions {
       /** Name of the automation */
       name?: string;
       /** enabled or disabled (default) */
-      status?: string;
+      status?: 'enabled' | 'disabled';
       /** Steps, as {key, type, config}. The first has the type trigger */
       steps?: Any[];
       /** What follows what, as {from, to, type} */
@@ -6297,11 +6668,19 @@ export interface FuseFunctions {
       /** Id of the broadcast */
       broadcastId: string;
       /** sent, delivered, opened, clicked, bounced, complained, unsubscribed or suppressed */
-      type: string;
+      type:
+        | 'sent'
+        | 'delivered'
+        | 'opened'
+        | 'clicked'
+        | 'bounced'
+        | 'complained'
+        | 'unsubscribed'
+        | 'suppressed';
       /** Only this address */
       email?: string;
       /** permanent, transient or undetermined */
-      bounceType?: string;
+      bounceType?: 'permanent' | 'transient' | 'undetermined';
       /** How many to return, 1 to 100. Resend's default is 20 */
       limit?: number;
       /** Return the page after this id. Map it from next of the page before */
@@ -6371,7 +6750,7 @@ export interface FuseFunctions {
       /** Name of the property */
       key: string;
       /** string, number or boolean */
-      type: string;
+      type: 'string' | 'number' | 'boolean';
       /** Value for contacts that have none */
       fallback?: Any;
       /** Resend API key. Map it from a credential */
@@ -6555,7 +6934,7 @@ export interface FuseFunctions {
       /** Which column has what: {"email": "E-mail", "first_name": "Nome", "properties": {"plan": {"column": "Plano", "type": "string"}}} */
       columns?: Values;
       /** upsert (default) updates a contact that exists, skip leaves it */
-      onConflict?: string;
+      onConflict?: 'upsert' | 'skip';
       /** Ids of the segments to add the contact to */
       segments?: Any[];
       /** Topics by id, such as {"<id>": "opt_in"}, or opt_out */
@@ -6593,7 +6972,7 @@ export interface FuseFunctions {
   'fuse/pkg/resend/contacts/list-imports': {
     input: {
       /** queued, in_progress, completed or failed */
-      status?: string;
+      status?: 'queued' | 'in_progress' | 'completed' | 'failed';
       /** How many to return, 1 to 100. Resend's default is 20 */
       limit?: number;
       /** Return the page after this id. Map it from next of the page before */
@@ -6761,7 +7140,7 @@ export interface FuseFunctions {
       /** The domain, such as mail.example.com */
       name: string;
       /** us-east-1 (default), eu-west-1, sa-east-1 (São Paulo) or ap-northeast-1. It cannot change later */
-      region?: string;
+      region?: 'us-east-1' | 'eu-west-1' | 'sa-east-1' | 'ap-northeast-1';
       /** Subdomain for bounces. Default: send */
       customReturnPath?: string;
       /** Count opened e-mails */
@@ -6771,7 +7150,7 @@ export interface FuseFunctions {
       /** Subdomain of the tracked links */
       trackingSubdomain?: string;
       /** opportunistic (default), or enforced to send only over TLS */
-      tls?: string;
+      tls?: 'opportunistic' | 'enforced';
       /** {"sending": "enabled", "receiving": "disabled"} */
       capabilities?: Values;
       /** Resend API key. Map it from a credential */
@@ -6861,7 +7240,7 @@ export interface FuseFunctions {
       /** Subdomain of the tracked links */
       trackingSubdomain?: string;
       /** opportunistic (default), or enforced to send only over TLS */
-      tls?: string;
+      tls?: 'opportunistic' | 'enforced';
       /** {"sending": "enabled", "receiving": "disabled"} */
       capabilities?: Values;
       /** Resend API key. Map it from a credential */
@@ -7013,7 +7392,7 @@ export interface FuseFunctions {
       /** Time zone of the periods, such as America/Sao_Paulo */
       timezone?: string;
       /** hourly, daily, weekly or monthly, with period in dimensions */
-      granularity?: string;
+      granularity?: 'hourly' | 'daily' | 'weekly' | 'monthly';
       /** Which numbers, such as delivered, opened, bounced. Default: all */
       metrics?: string[];
       /** Split by period, domain, email or broadcast */
@@ -7635,7 +8014,7 @@ export interface FuseFunctions {
       /** true marks it as read */
       read?: boolean;
       /** Move it to inbox, archive, spam or trash */
-      folder?: string;
+      folder?: 'inbox' | 'archive' | 'spam' | 'trash';
       /** Resend API key. Map it from a credential */
       apiKey: string;
     };
@@ -7649,7 +8028,7 @@ export interface FuseFunctions {
       /** Id of the received e-mail, such as data.email_id of an email.received event */
       emailId: string;
       /** How html shows its images: data_uri or cid */
-      htmlFormat?: string;
+      htmlFormat?: 'data_uri' | 'cid';
       /** Resend API key. Map it from a credential */
       apiKey: string;
     };
@@ -7903,7 +8282,7 @@ export interface FuseFunctions {
   'fuse/pkg/resend/suppressions/list': {
     input: {
       /** bounce, complaint or manual */
-      origin?: string;
+      origin?: 'bounce' | 'complaint' | 'manual';
       /** How many to return, 1 to 100. Resend's default is 20 */
       limit?: number;
       /** Return the page after this id. Map it from next of the page before */
@@ -8293,7 +8672,7 @@ export interface FuseFunctions {
       /** Events, such as email.received, email.bounced, email.complained */
       events?: string[];
       /** enabled or disabled */
-      status?: string;
+      status?: 'enabled' | 'disabled';
       /** Resend API key. Map it from a credential */
       apiKey: string;
     };
@@ -8481,13 +8860,13 @@ export interface FuseFunctions {
       /** Maximum rows to read (default 10000). With output file: default every row */
       limit?: number;
       /** values (default) returns the rows. file writes them to a file and returns rowsFile, for sets of rows too large to pass between nodes. It needs a header */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file of rows under. Default: a temporary file, deleted with the execution */
       rowsKey?: string;
       /** Field delimiter: , (default), ; or \t */
       delimiter?: string;
       /** Text encoding: utf-8 (default), latin1 (ISO-8859-1) or windows-1252 */
-      encoding?: string;
+      encoding?: 'utf-8' | 'latin1' | 'windows-1252';
     };
     output: {
       /** Rows read: objects keyed by column when header is true, lists otherwise */
@@ -8517,7 +8896,7 @@ export interface FuseFunctions {
       /** Field delimiter: , (default), ; or \t */
       delimiter?: string;
       /** Text encoding: utf-8 (default), latin1 (ISO-8859-1) or windows-1252 */
-      encoding?: string;
+      encoding?: 'utf-8' | 'latin1' | 'windows-1252';
     };
     output: {
       /** Key the file was written to */
@@ -8603,7 +8982,7 @@ export interface FuseFunctions {
   'fuse/pkg/sql/create-table': {
     input: {
       /** Database engine: postgres (default) or mysql */
-      driver?: string;
+      driver?: 'postgres' | 'mysql';
       /** Connection string. Map it from a credential, never type it in the schema */
       dsn: string;
       /** Name of the table, e.g. products or sales.products */
@@ -8617,7 +8996,7 @@ export interface FuseFunctions {
       /** Refuse to run. Map it from the credential to make a connection read-only */
       readOnly?: boolean;
       /** When the table exists without some fields of the model: fail (default) or add the columns */
-      onChange?: string;
+      onChange?: 'fail' | 'add';
       /** Only return the statements */
       dryRun?: boolean;
     };
@@ -8633,7 +9012,7 @@ export interface FuseFunctions {
   'fuse/pkg/sql/exec': {
     input: {
       /** Database engine: postgres (default) or mysql */
-      driver?: string;
+      driver?: 'postgres' | 'mysql';
       /** Connection string. Map it from a credential, never type it in the schema */
       dsn: string;
       /** SQL with placeholders: $1, $2 on postgres, ? on mysql */
@@ -8655,7 +9034,7 @@ export interface FuseFunctions {
   'fuse/pkg/sql/find-rows': {
     input: {
       /** Database engine: postgres (default) or mysql */
-      driver?: string;
+      driver?: 'postgres' | 'mysql';
       /** Connection string. Map it from a credential, never type it in the schema */
       dsn: string;
       /** Name of the table, e.g. products or sales.products */
@@ -8693,7 +9072,7 @@ export interface FuseFunctions {
   'fuse/pkg/sql/load-rows': {
     input: {
       /** Database engine: postgres (default) or mysql */
-      driver?: string;
+      driver?: 'postgres' | 'mysql';
       /** Connection string. Map it from a credential, never type it in the schema */
       dsn: string;
       /** Name of the table, e.g. products or sales.products */
@@ -8717,7 +9096,7 @@ export interface FuseFunctions {
   'fuse/pkg/sql/query': {
     input: {
       /** Database engine: postgres (default) or mysql */
-      driver?: string;
+      driver?: 'postgres' | 'mysql';
       /** Connection string. Map it from a credential, never type it in the schema */
       dsn: string;
       /** SQL with placeholders: $1, $2 on postgres, ? on mysql */
@@ -8729,7 +9108,7 @@ export interface FuseFunctions {
       /** Maximum rows returned (default 1000). With output file: default every row */
       limit?: number;
       /** values (default) returns the rows. file writes them to a file and returns rowsFile, for sets of rows too large to pass between nodes */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
       /** Data model each row becomes, e.g. customer or customer@2. Name columns after its fields, with dots for nested ones: city AS "address.city" */
@@ -8751,7 +9130,7 @@ export interface FuseFunctions {
   'fuse/pkg/sql/save-rows': {
     input: {
       /** Database engine: postgres (default) or mysql */
-      driver?: string;
+      driver?: 'postgres' | 'mysql';
       /** Connection string. Map it from a credential, never type it in the schema */
       dsn: string;
       /** Name of the table, e.g. products or sales.products */
@@ -8823,7 +9202,7 @@ export interface FuseFunctions {
       /** Two or more fields with numbers */
       fields: string[];
       /** pearson (default) looks for a straight line, spearman only for the same order */
-      method?: string;
+      method?: 'pearson' | 'spearman';
     };
     output: {
       /** Each pair of fields, as {a, b, value}, strongest first. value goes from -1 to 1, and is null when a field never changes */
@@ -8873,7 +9252,7 @@ export interface FuseFunctions {
   'fuse/pkg/stats/matrix': {
     input: {
       /** multiply (a times b), transpose, inverse, determinant or solve (finds x where a times x is b) */
-      op: string;
+      op: 'multiply' | 'transpose' | 'inverse' | 'determinant' | 'solve';
       /** A matrix as a list of rows, e.g. [[1, 2], [3, 4]] */
       a: Any[];
       /** The second matrix, for multiply and solve */
@@ -8887,7 +9266,7 @@ export interface FuseFunctions {
   'fuse/pkg/stats/optimize': {
     input: {
       /** maximize (default) or minimize */
-      goal?: string;
+      goal?: 'maximize' | 'minimize';
       /** What each unit of a variable is worth, as {variable: number}, e.g. {"tables": 40, "chairs": 25} */
       objective: Values;
       /** The limits: a list of {terms, op, value}, e.g. {"terms": {"tables": 3, "chairs": 1}, "op": "<=", "value": 120}. op is <=, >= or =. name is optional */
@@ -8913,11 +9292,11 @@ export interface FuseFunctions {
       /** Field with the numbers to check */
       field: string;
       /** iqr (default) compares with the middle half of the values, zscore with the mean and the standard deviation */
-      method?: string;
+      method?: 'iqr' | 'zscore';
       /** How far is too far. Default 1.5 for iqr, 3 for zscore */
       factor?: number;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -8945,7 +9324,7 @@ export interface FuseFunctions {
       /** Field that receives the prediction. Default: predicted_ and the name of the target */
       as?: string;
       /** values (default) returns items. file writes them to a file and returns rowsFile */
-      output?: string;
+      output?: 'values' | 'file';
       /** With output file: key to keep the file under. Default: a temporary file, deleted with the execution */
       file?: string;
     };
@@ -9089,7 +9468,7 @@ export interface FuseFunctions {
       /** Message text */
       text: string;
       /** MarkdownV2, HTML or Markdown */
-      parseMode?: string;
+      parseMode?: 'MarkdownV2' | 'HTML' | 'Markdown';
       /** Keyboard, e.g. {"inline_keyboard": [[{"text": "Yes", "callback_data": "yes"}]]} */
       replyMarkup?: Values;
       /** Timeout in seconds */
@@ -9149,7 +9528,7 @@ export interface FuseFunctions {
       /** Caption */
       caption?: string;
       /** MarkdownV2, HTML or Markdown */
-      parseMode?: string;
+      parseMode?: 'MarkdownV2' | 'HTML' | 'Markdown';
       /** Keyboard, e.g. {"inline_keyboard": [[{"text": "Yes", "callback_data": "yes"}]]} */
       replyMarkup?: Values;
       /** Message to reply to */
@@ -9175,7 +9554,7 @@ export interface FuseFunctions {
       /** Message text */
       text: string;
       /** MarkdownV2, HTML or Markdown */
-      parseMode?: string;
+      parseMode?: 'MarkdownV2' | 'HTML' | 'Markdown';
       /** Keyboard, e.g. {"inline_keyboard": [[{"text": "Yes", "callback_data": "yes"}]]} */
       replyMarkup?: Values;
       /** Message to reply to */
@@ -9207,7 +9586,7 @@ export interface FuseFunctions {
       /** Caption */
       caption?: string;
       /** MarkdownV2, HTML or Markdown */
-      parseMode?: string;
+      parseMode?: 'MarkdownV2' | 'HTML' | 'Markdown';
       /** Keyboard, e.g. {"inline_keyboard": [[{"text": "Yes", "callback_data": "yes"}]]} */
       replyMarkup?: Values;
       /** Message to reply to */
@@ -9352,6 +9731,8 @@ export interface FuseFunctions {
     output: {
       /** The wamid of the sent message */
       messageId: string;
+      /** The number as WhatsApp writes it, which is the from of the answers */
+      waId: string;
       /** The Graph API answer */
       result: Values;
     };
@@ -9369,7 +9750,7 @@ export interface FuseFunctions {
       /** Recipient phone number with country code, e.g. 5541999999999 */
       to: string;
       /** image, document, audio, video or sticker */
-      type?: string;
+      type?: 'image' | 'document' | 'audio' | 'video' | 'sticker';
       /** Public URL of the media */
       link?: string;
       /** Id of media already uploaded */
@@ -9386,6 +9767,8 @@ export interface FuseFunctions {
     output: {
       /** The wamid of the sent message */
       messageId: string;
+      /** The number as WhatsApp writes it, which is the from of the answers */
+      waId: string;
       /** The Graph API answer */
       result: Values;
     };
@@ -9416,6 +9799,8 @@ export interface FuseFunctions {
     output: {
       /** The wamid of the sent message */
       messageId: string;
+      /** The number as WhatsApp writes it, which is the from of the answers */
+      waId: string;
       /** The Graph API answer */
       result: Values;
     };
@@ -9442,6 +9827,8 @@ export interface FuseFunctions {
     output: {
       /** The wamid of the sent message */
       messageId: string;
+      /** The number as WhatsApp writes it, which is the from of the answers */
+      waId: string;
       /** The Graph API answer */
       result: Values;
     };
@@ -9488,6 +9875,26 @@ export interface FuseFunctions {
       body: Any;
     };
   };
+  'system/resume': {
+    input: {
+      /** The key that the waiting workflow gave to system/wait, such as 'phone:5541999999999'. Text or a number */
+      key: Any;
+      /** What system/wait returns in data. A value that is not an object comes in data.value */
+      data?: Any;
+      /** Answer every workflow that waits for the key, not only the one that began to wait last */
+      all?: boolean;
+      /** Fail when no workflow waits for the key, so that the retry of the node tries again */
+      required?: boolean;
+    };
+    output: {
+      /** Whether a workflow was waiting and got the data */
+      resumed: boolean;
+      /** How many workflows got the data */
+      count: number;
+      /** The workflows that got the data */
+      workflowIds: string[];
+    };
+  };
   'system/sleep': {
     input: {
       /** Duration to sleep (e.g., '5s', '1h30m') */
@@ -9499,6 +9906,10 @@ export interface FuseFunctions {
       /** Actual duration slept */
       sleptFor: string;
     };
+  };
+  'system/start': {
+    input: {};
+    output: {};
   };
   'system/subworkflow': {
     input: {
@@ -9524,8 +9935,10 @@ export interface FuseFunctions {
     input: {
       /** Max wait time (e.g., '30s', '24h'). 0 = no timeout */
       timeout?: string;
-      /** Optional expression to match incoming events */
+      /** Expression over data, such as data.order == 7. Other answers are refused and the wait goes on */
       filter?: string;
+      /** What the answer is found by, such as 'phone:5541999999999', for system/resume and the API. Text or a number */
+      key?: Any;
     };
     output: {
       /** Data from the resolving event */

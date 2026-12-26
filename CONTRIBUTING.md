@@ -41,7 +41,7 @@ on in its settings.
 after each release of Fuse, and do not edit the file:
 
 ```bash
-FUSE_URL=http://localhost:9090 node scripts/generate-functions.mjs v0.38.0 && pnpm format
+FUSE_URL=http://localhost:9090 node scripts/generate-functions.mjs v0.39.0 && pnpm format
 ```
 
 ## Code
@@ -72,8 +72,8 @@ The version comes from the commits on `main` since the last release:
 
 Nobody edits a version by hand. The `version` in each `package.json` stays `0.0.0`, and the release sets it.
 
-Each push to `main` that passes the tests makes the release and publishes the packages on npm, with the secret `NPM_TOKEN` of the
-GitHub environment `prod`.
+Each push to `main` that passes the tests makes the release and publishes the packages on npm, without a token: both
+packages name this workflow and its environment `prod` as their [trusted publisher](https://docs.npmjs.com/trusted-publishers).
 
 ## AI-assisted contributions
 
