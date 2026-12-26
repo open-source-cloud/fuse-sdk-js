@@ -10,6 +10,10 @@
 Runs your functions as steps of [Fuse](https://github.com/open-source-cloud/fuse) workflows, and starts workflows. It has no
 dependencies and uses only web standards, so it works in Node.js 22.12 or later, in Bun and with any framework.
 
+```bash
+npm install @opensourcecloud/fuse
+```
+
 ## Define a step
 
 ```ts

@@ -31,7 +31,11 @@ your code. It works in Node.js and Bun, with Express, Hono, NestJS or no framewo
 | [`@opensourcecloud/fuse`](packages/fuse) | Any JavaScript or TypeScript program. No dependencies |
 | [`@opensourcecloud/fuse-nestjs`](packages/nestjs) | NestJS 11 and 12, with decorators |
 
-> The packages are not on npm yet, and the API can still change. They need Fuse v0.37.0 or later, and Node.js 22.12 or later.
+```bash
+npm install @opensourcecloud/fuse
+```
+
+They need Fuse v0.37.0 or later, and Node.js 22.12 or later. The API can still change until version 1.0.
 
 ## A step
 

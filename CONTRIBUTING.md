@@ -72,6 +72,9 @@ The version comes from the commits on `main` since the last release:
 
 Nobody edits a version by hand. The `version` in each `package.json` stays `0.0.0`, and the release sets it.
 
+Each push to `main` that passes the tests makes the release and publishes the packages on npm, with the secret `NPM_TOKEN` of the
+GitHub environment `prod`.
+
 ## AI-assisted contributions
 
 They are welcome, under the same rules as in the engine:
