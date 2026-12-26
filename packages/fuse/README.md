@@ -28,12 +28,45 @@ export const erp = definePackage({ id: 'acme/erp', steps: [findOrder] });
 The SDK checks the input before `run` and the output after it, and TypeScript knows both. An error in `run` fails the step, and the
 engine then follows the `retry` of the node.
 
-The types of fields are `string`, `integer`, `number`, `boolean`, `object`, `any`, and lists of them such as `string[]`. For finer
-rules use a schema of Zod 4.2 or later, ArkType, or any library with [Standard JSON Schema](https://standardschema.dev/json-schema):
+### Describe the input and the output
+
+`input` and `output` take any of these, and each can have its own. The same input in the three forms:
 
 ```ts
-step({ id: 'charge', input: z.object({ cents: z.int().positive() }), run: ({ cents }) => { ... } });
+// Plain fields: the shortest
+const input = {
+  orderId: 'string',
+  year: { type: 'integer', required: false },
+} as const;
+
+// Zod: finer rules, and values that it transforms
+const input = z.object({
+  orderId: z.string().min(4),
+  year: z.int().min(2000).optional(),
+});
+
+// JSON Schema: finer rules without a library
+const input = {
+  type: 'object',
+  properties: {
+    orderId: { type: 'string', minLength: 4 },
+    year: { type: 'integer', minimum: 2000 },
+  },
+  required: ['orderId'],
+} as const;
 ```
+
+In all of them `run` gets `{ orderId: string; year?: number }`. The `as const` keeps the types of plain fields and of a JSON Schema
+that are in a variable. Inside
+`step({ ... })` it is not needed.
+
+- **Plain fields.** The types are `string`, `integer`, `number`, `boolean`, `object`, `any`, and lists of them such as `string[]`.
+- **Zod** 4.2 or later. ArkType and other libraries with [Standard JSON Schema](https://standardschema.dev/json-schema) work the same way.
+- **JSON Schema**, draft 2020-12. The SDK checks types, `enum`, `const`, limits, `pattern`, `items`, `additionalProperties`, `anyOf`, `oneOf`,
+  `allOf` and `$ref` inside the schema, and fills in each `default`. `format` only informs. `step` throws when a schema has a keyword that
+  the SDK does not check, so no rule is skipped in silence.
+
+A value that does not fit fails the step, with the name of each field: `invalid input: orderId: must have at least 4 characters`.
 
 ## Tell the engine about it
 

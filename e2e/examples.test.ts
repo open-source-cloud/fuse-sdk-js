@@ -90,4 +90,21 @@ describe('NestJS', () => {
       client.runWorkflow(id, { input: { customer: 'Ana', cents: 500 }, timeout: 30_000 }),
     ).resolves.toEqual({ receipt: 'Ana-500' });
   });
+
+  test('gives a DTO to the method, and fails the step with its messages', async () => {
+    const id = await workflow('example/billing/refund-customer', ['customer', 'lines', 'reason']);
+    const refund = (cents: number) =>
+      client.runWorkflow(id, {
+        input: {
+          customer: 'Ana',
+          lines: [
+            { sku: 'A', cents: 300 },
+            { sku: 'B', cents },
+          ],
+        },
+        timeout: 30_000,
+      });
+    await expect(refund(200)).resolves.toEqual({ receipt: 'Ana--500' });
+    await expect(refund(-1)).rejects.toThrow('invalid input: lines.1.cents: must be a positive number');
+  });
 });

@@ -42,6 +42,39 @@ export class BillingSteps {
 A workflow uses it as `acme/billing/charge-customer`. TypeScript refuses a method that does not fit its `input` and `output`. The
 [core package](https://github.com/open-source-cloud/fuse-sdk-js/tree/main/packages/fuse) explains steps, shapes, `stepKey` and what the worker does.
 
+## The input and the output
+
+`input` and `output` take plain fields, a Zod schema or a JSON Schema, as in the
+[core package](https://github.com/open-source-cloud/fuse-sdk-js/tree/main/packages/fuse#describe-the-input-and-the-output), and also a DTO with
+decorators of class-validator and class-transformer:
+
+```ts
+class Line {
+  @IsString() sku!: string;
+  @IsInt() @IsPositive() cents!: number;
+}
+
+class Refund {
+  @IsString() customer!: string;
+  @ValidateNested({ each: true }) @Type(() => Line) lines!: Line[];
+  @IsOptional() @IsString() reason?: string;
+}
+
+@FuseStep('refund-customer', { input: Refund, output: { receipt: 'string' } })
+async refund(refund: Refund) { ... }
+```
+
+The method gets an instance of `Refund`, transformed and checked. A DTO in `output` is checked too, and `@Exclude` and `@Expose` apply to what
+the engine gets. For DTOs install `class-validator` and `class-transformer`; without DTOs the package does not need them.
+
+- The engine gets the name and the type of each property, and whether it is required. Your program checks all other rules, also
+  those of your own decorators.
+- A property that is not clear from the decorators and from its TypeScript type becomes any type, as does one with `@Transform`.
+- A value that does not fit fails the step with the name of each field, such as `invalid input: lines.1.cents: must be a positive number`.
+  The `retry` of the node applies, as with any error of a step.
+
+## More options
+
 - **More than one package.** `@FusePackage('acme/stock')` on a class puts its steps in another package.
 - **Stopping.** Call `app.enableShutdownHooks()`, so that the steps in progress end before the program does.
 - **Registering.** `register: true` sends the packages to the engine when the application starts. It needs a key with the `write` scope.

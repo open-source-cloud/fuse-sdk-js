@@ -117,3 +117,29 @@ test('cancelling the workflow ends the signal of the step', async () => {
   await vi.waitFor(() => expect(ended).toHaveBeenCalled(), 10_000);
   await expect(client.waitForWorkflow(workflowId)).rejects.toMatchObject({ status: 'cancelled' });
 });
+
+test('a step takes and returns what its JSON Schema says', async () => {
+  const { id } = await start([
+    step({
+      id: 'total',
+      input: {
+        type: 'object',
+        properties: {
+          prices: { type: 'array', items: { type: 'number', minimum: 0 } },
+          discount: { type: 'number', default: 1 },
+          note: { type: 'string' },
+        },
+        required: ['prices'],
+      },
+      output: { type: 'object', properties: { total: { type: 'number' } }, required: ['total'] },
+      run: ({ prices, discount }) => ({ total: prices.reduce((sum, price) => sum + price, 0) - discount }),
+    }),
+  ]);
+  const total = await workflow(`${id}/total`, ['prices', 'discount', 'note']);
+  await expect(client.runWorkflow(total, { input: { prices: [2.5, 3] }, timeout: 20_000 })).resolves.toEqual({
+    total: 4.5,
+  });
+  await expect(client.runWorkflow(total, { input: { prices: [-1] }, timeout: 20_000 })).rejects.toThrow(
+    'invalid input: prices.0: must be at least 0',
+  );
+});

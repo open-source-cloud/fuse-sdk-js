@@ -1,4 +1,5 @@
 import type { Infer, InferReturn, Shape } from './fields.js';
+import { assertSupported, isJsonSchema } from './json-schema.js';
 
 /** What a step knows about the workflow that runs it. */
 export interface StepContext {
@@ -25,9 +26,9 @@ export interface StepContext {
 }
 
 export interface StepOptions<I extends Shape | undefined, O extends Shape | undefined> {
-  /** What the step takes. Without it the step gets whatever the workflow sends, unchecked. */
+  /** What the step takes: plain fields, a JSON Schema or a schema of a library such as Zod. Without it the step gets whatever the workflow sends, unchecked. */
   input?: I;
-  /** What the step returns. */
+  /** What the step returns, in any of the same forms. */
   output?: O;
   /** Says that doing the step twice with the same input does no more than doing it once. */
   repeatable?: boolean;
@@ -64,6 +65,8 @@ export function step<
   const O extends Shape | undefined = undefined,
 >(definition: StepDefinition<I, O>): Step {
   if (definition.id === '') throw new TypeError('fuse: a step needs an id');
+  for (const shape of [definition.input, definition.output])
+    if (shape !== undefined && isJsonSchema(shape)) assertSupported(shape);
   return {
     id: definition.id,
     input: definition.input,
