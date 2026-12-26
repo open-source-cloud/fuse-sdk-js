@@ -37,7 +37,7 @@ engine then follows the `retry` of the node.
 const input = {
   orderId: 'string',
   year: { type: 'integer', required: false },
-};
+} as const;
 
 // Zod: finer rules, and values that it transforms
 const input = z.object({
@@ -56,7 +56,8 @@ const input = {
 } as const;
 ```
 
-In all of them `run` gets `{ orderId: string; year?: number }`. The `as const` keeps the types when the schema is in a variable. Inside
+In all of them `run` gets `{ orderId: string; year?: number }`. The `as const` keeps the types of plain fields and of a JSON Schema
+that are in a variable. Inside
 `step({ ... })` it is not needed.
 
 - **Plain fields.** The types are `string`, `integer`, `number`, `boolean`, `object`, `any`, and lists of them such as `string[]`.
