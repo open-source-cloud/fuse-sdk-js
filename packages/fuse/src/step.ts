@@ -50,10 +50,14 @@ export interface StepDefinition<I extends Shape | undefined, O extends Shape | u
 }
 
 /** A function of your program that workflows can use. */
-export interface Step {
-  readonly id: string;
-  readonly input: Shape | undefined;
-  readonly output: Shape | undefined;
+export interface Step<
+  Id extends string = string,
+  I extends Shape | undefined = Shape | undefined,
+  O extends Shape | undefined = Shape | undefined,
+> {
+  readonly id: Id;
+  readonly input: I;
+  readonly output: O;
   readonly repeatable: boolean;
   readonly tags: Record<string, string> | undefined;
   readonly run: (input: never, context: StepContext) => unknown;
@@ -63,14 +67,15 @@ export interface Step {
 export function step<
   const I extends Shape | undefined = undefined,
   const O extends Shape | undefined = undefined,
->(definition: StepDefinition<I, O>): Step {
+  const Id extends string = string,
+>(definition: StepDefinition<I, O> & { id: Id }): Step<Id, I, O> {
   if (definition.id === '') throw new TypeError('fuse: a step needs an id');
   for (const shape of [definition.input, definition.output])
     if (shape !== undefined && isJsonSchema(shape)) assertSupported(shape);
   return {
     id: definition.id,
-    input: definition.input,
-    output: definition.output,
+    input: definition.input as I,
+    output: definition.output as O,
     repeatable: definition.repeatable ?? false,
     tags: definition.tags,
     run: definition.run,

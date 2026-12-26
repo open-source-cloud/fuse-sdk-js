@@ -1,3 +1,4 @@
+import type { WorkflowSchema } from './workflow/schema.js';
 import { Backoff } from './encoding.js';
 import type { FieldProblem } from './errors.js';
 import { FuseApiError, FuseConnectionError, isTemporary, WorkflowFailedError } from './errors.js';
@@ -21,22 +22,6 @@ export interface RequestOptions {
   body?: unknown;
   signal?: AbortSignal | undefined;
   timeout?: number;
-}
-
-/** A workflow in the format of the engine: https://docs.uranus.com.br/fuse/ */
-export interface WorkflowSchema {
-  id: string;
-  name: string;
-  nodes: readonly WorkflowNode[];
-  edges: readonly Record<string, unknown>[];
-  [option: string]: unknown;
-}
-
-export interface WorkflowNode {
-  id: string;
-  /** The package and the step, such as `acme/erp/find-order`. */
-  function: string;
-  [option: string]: unknown;
 }
 
 export interface StartOptions {

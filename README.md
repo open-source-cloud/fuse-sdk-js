@@ -75,31 +75,39 @@ export class BillingSteps {
 }
 ```
 
-## Start a workflow
+## Write and start a workflow
 
-The same client saves workflows, starts them and waits for the output:
+The names of the steps are plain strings. Your editor completes them, and TypeScript refuses a wrong name or a wrong type:
 
 ```ts
-await fuse.saveWorkflow({
-  id: 'order-lookup',
-  name: 'Look up an order',
-  nodes: [
-    { id: 'start', function: 'fuse/pkg/debug/nil' },
-    { id: 'find', function: 'acme/erp/find-order' },
-  ],
-  edges: [
-    {
-      id: 'to-find',
-      from: 'start',
-      to: 'find',
-      input: [{ source: 'flow', variable: 'start.orderId', mapTo: 'orderId' }],
-    },
-  ],
-  output: { value: 'find' },
-});
+const { workflow } = workflows(erp); // your packages, next to the functions of Fuse
 
+const lookup = workflow(
+  { id: 'order-lookup', name: 'Look up an order', input: { orderId: 'string' } },
+  (flow, input) => {
+    const order = flow.run('find', 'acme/erp/find-order', { orderId: input.orderId });
+    flow.if('is-large', 'total > 1000', { total: order.total }, {
+      then: () => {
+        flow.run('warn', 'fuse/pkg/email/send', {
+          driver: 'resend',
+          apiKey: credential('resend.apiKey'),
+          from: 'fuse@acme.com',
+          to: 'sales@acme.com',
+          subject: 'A large order',
+          text: order.customer,
+        }, { retry: 3 });
+      },
+    });
+    return order;
+  },
+);
+
+await fuse.saveWorkflow(lookup);
 const order = await fuse.runWorkflow('order-lookup', { input: { orderId: '1001' } });
 ```
+
+The builder returns the same JSON that Fuse uses everywhere, so `fuse diff` and `fuse apply` work with it.
+[All that the builder does](packages/fuse/README.md#write-workflows).
 
 ## Try it
 

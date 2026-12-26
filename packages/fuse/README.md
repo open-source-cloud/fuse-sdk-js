@@ -141,6 +141,74 @@ run: ({ cents }, { stepKey }) => stripe.charges.create({ amount: cents }, { idem
 Read [what Fuse guarantees](https://github.com/open-source-cloud/fuse/blob/main/docs/GUARANTEES.md). Fuse sends `stepKey` from
 v0.38.0 on. With v0.37 it is the `execId`, which changes when somebody retries the step by hand.
 
+## Write workflows
+
+```ts
+const { workflow } = workflows(erp); // your packages, next to the functions of Fuse
+
+const lookup = workflow(
+  { id: 'order-lookup', name: 'Look up an order', input: { orderId: 'string' } },
+  (flow, input) => {
+    const order = flow.run('find', 'acme/erp/find-order', { orderId: input.orderId });
+    flow.if('is-large', 'total > 1000', { total: order.total }, {
+      then: () => {
+        flow.run('warn', 'fuse/pkg/email/send', {
+          driver: 'resend',
+          apiKey: credential('resend.apiKey'),
+          from: 'fuse@acme.com',
+          to: 'sales@acme.com',
+          subject: 'A large order',
+          text: order.customer,
+        }, { retry: 3 });
+      },
+    });
+    return order;
+  },
+);
+
+await fuse.saveWorkflow(lookup);
+const order = await fuse.runWorkflow('order-lookup', { input: { orderId: '1001' } });
+```
+
+`workflows` takes your packages, and the functions that come with Fuse are always there. What `flow.run` returns has a reference to each output
+of the step. A reference is a value that exists only when the workflow runs, so it can be the input of a later step, but not part of a text or
+of an object.
+
+| Write | To |
+| --- | --- |
+| `flow.run(id, name, input, options)` | Do a step after the ones before it. `options` has `retry`, `timeout` and `onError` |
+| `flow.if(id, expression, values, { then, else })` | Follow one of two paths. What comes next runs after either |
+| `flow.parallel(() => ..., () => ...)` | Run paths at the same time. What comes next waits for all |
+| `flow.forEach(id, items, ({ item }) => ..., { concurrency })` | Do steps for each item. `results` has the output of the last step of each |
+| `flow.undo(id, name, input, options)` | Say what undoes a step when the run fails later |
+| `flow.end()` | End this path here |
+| `flow.run(id, 'system/sleep', { duration: '1h' })` | Wait for some time. `system/wait` waits for an event |
+| `secret('NAME')`, `credential('crm.token')` | Give a step a secret of the engine. Its value never appears in the workflow |
+
+```ts
+const hotel = flow.run('book', 'acme/travel/book-hotel', { city: input.city });
+flow.undo('book', 'acme/travel/cancel-hotel', { booking: hotel.booking });
+
+flow.run('charge', 'acme/travel/charge', { cents: hotel.cents }, {
+  retry: 2,
+  onError: () => {
+    flow.run('tell', 'fuse/pkg/telegram/send-message', { token: secret('BOT'), chatId: '42', text: 'The card failed' });
+    flow.end(); // without it, the workflow goes on after the error
+  },
+});
+```
+
+- **The ids.** You name each step of the workflow. Keep the names when you change the code, and `fuse diff` shows only what changed.
+- **As a file.** The result is plain JSON. Write it with `JSON.stringify(lookup, null, 2)` to keep it in Git and publish it with
+  [`fuse apply`](https://github.com/open-source-cloud/fuse/blob/main/docs/WORKFLOWS-IN-GIT.md).
+- **Other options.** `triggerConfig`, `timeout`, `concurrency`, `onFailure` and the rest go next to `id` and `name`, as in the
+  [API of Fuse](https://github.com/open-source-cloud/fuse/blob/main/docs/API.md).
+- **Steps of another program.** Give their types instead of a package: `workflows({ id: 'acme/billing', steps: { charge: { input: Charge } } })`.
+- **Other versions of Fuse.** The types are those of Fuse v0.38.0. Use `flow.runUntyped` for a function of a newer engine. An older
+  engine refuses to save a workflow with a function that it does not have.
+- **Limits of the engine.** A loop cannot have parallel paths or another loop inside: use `system/subworkflow` there. The first step of a loop also
+  gets `item`, `batch`, `index`, `total` and `isLast` in its input.
+
 ## Start workflows
 
 ```ts
