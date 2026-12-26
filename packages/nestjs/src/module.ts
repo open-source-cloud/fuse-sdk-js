@@ -1,4 +1,4 @@
-import { FuseClient } from '@open-source-cloud/fuse';
+import { FuseClient } from '@opensourcecloud/fuse';
 import { Module } from '@nestjs/common';
 import type { DynamicModule, Provider } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';

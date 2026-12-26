@@ -1,5 +1,5 @@
 {
-  "name": "@open-source-cloud/fuse-nestjs",
+  "name": "@opensourcecloud/fuse-nestjs",
   "version": "0.0.0",
   "description": "Decorators that turn methods of a NestJS application into steps of Fuse workflows",
   "keywords": [
@@ -35,7 +35,7 @@
     "types": "tsc --noEmit"
   },
   "dependencies": {
-    "@open-source-cloud/fuse": "workspace:^"
+    "@opensourcecloud/fuse": "workspace:^"
   },
   "devDependencies": {
     "@nestjs/common": "^12.7.6",

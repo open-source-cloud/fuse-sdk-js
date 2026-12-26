@@ -1,4 +1,4 @@
-import type { Shape, StepContext, StepOptions } from '@open-source-cloud/fuse';
+import type { Shape, StepContext, StepOptions } from '@opensourcecloud/fuse';
 import 'reflect-metadata';
 import { toShape } from './dto.js';
 import type { InferInput, InferOutput, StepShape } from './dto.js';

@@ -1,4 +1,4 @@
-import { FuseApiError } from '@open-source-cloud/fuse';
+import { FuseApiError } from '@opensourcecloud/fuse';
 import { expect, test } from 'vitest';
 import { client, unique, workflow } from './support.js';
 

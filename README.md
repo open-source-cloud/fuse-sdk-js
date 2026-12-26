@@ -28,15 +28,19 @@ your code. It works in Node.js and Bun, with Express, Hono, NestJS or no framewo
 
 | Package | For |
 | --- | --- |
-| [`@open-source-cloud/fuse`](packages/fuse) | Any JavaScript or TypeScript program. No dependencies |
-| [`@open-source-cloud/fuse-nestjs`](packages/nestjs) | NestJS 11 and 12, with decorators |
+| [`@opensourcecloud/fuse`](packages/fuse) | Any JavaScript or TypeScript program. No dependencies |
+| [`@opensourcecloud/fuse-nestjs`](packages/nestjs) | NestJS 11 and 12, with decorators |
 
-> The packages are not on npm yet, and the API can still change. They need Fuse v0.37.0 or later, and Node.js 22.12 or later.
+```bash
+npm install @opensourcecloud/fuse
+```
+
+They need Fuse v0.37.0 or later, and Node.js 22.12 or later.
 
 ## A step
 
 ```ts
-import { definePackage, FuseClient, FuseWorker, step } from '@open-source-cloud/fuse';
+import { definePackage, FuseClient, FuseWorker, step } from '@opensourcecloud/fuse';
 
 const findOrder = step({
   id: 'find-order',
@@ -121,8 +125,9 @@ The other [examples](examples) are Express, Hono with Bun, and NestJS.
 
 ## Versions
 
-The packages follow [Semantic Versioning](https://semver.org) and always have the same version. Under 1.0 a new minor version can
-change the API, and its release notes say so. The commits decide the next version: [Contributing](CONTRIBUTING.md#versions) has the rules.
+The packages follow [Semantic Versioning](https://semver.org) and always have the same version. Only a new major
+version can break the API, and its release notes say how. The commits decide the next version:
+[Contributing](CONTRIBUTING.md#versions) has the rules.
 
 ## Contributing
 

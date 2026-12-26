@@ -5,10 +5,14 @@
   </picture>
 </p>
 
-# @open-source-cloud/fuse-nestjs
+# @opensourcecloud/fuse-nestjs
 
 Turns methods of a NestJS application into steps of [Fuse](https://github.com/open-source-cloud/fuse) workflows. For NestJS 11 and 12, with
 Express or Fastify.
+
+```bash
+npm install @opensourcecloud/fuse @opensourcecloud/fuse-nestjs
+```
 
 ```ts
 @Module({

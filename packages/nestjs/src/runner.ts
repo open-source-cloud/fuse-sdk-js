@@ -1,4 +1,4 @@
-import { FuseClient, FuseWorker } from '@open-source-cloud/fuse';
+import { FuseClient, FuseWorker } from '@opensourcecloud/fuse';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { OPTIONS, SETTINGS } from './options.js';

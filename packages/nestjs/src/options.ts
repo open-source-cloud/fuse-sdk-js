@@ -1,4 +1,4 @@
-import type { FuseClientOptions, WorkerOptions } from '@open-source-cloud/fuse';
+import type { FuseClientOptions, WorkerOptions } from '@opensourcecloud/fuse';
 import type { InjectionToken, ModuleMetadata, OptionalFactoryDependency } from '@nestjs/common';
 
 export interface FuseModuleOptions extends FuseClientOptions {

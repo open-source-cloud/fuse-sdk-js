@@ -1,4 +1,4 @@
-import type { Infer, InferReturn, JsonSchema, Shape, StandardSchema } from '@open-source-cloud/fuse';
+import type { Infer, InferReturn, JsonSchema, Shape, StandardSchema } from '@opensourcecloud/fuse';
 import type { ClassTransformOptions } from 'class-transformer';
 import type { getMetadataStorage, validate, ValidationError } from 'class-validator';
 import { createRequire } from 'node:module';

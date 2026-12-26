@@ -5,15 +5,19 @@
   </picture>
 </p>
 
-# @open-source-cloud/fuse
+# @opensourcecloud/fuse
 
 Runs your functions as steps of [Fuse](https://github.com/open-source-cloud/fuse) workflows, and starts workflows. It has no
 dependencies and uses only web standards, so it works in Node.js 22.12 or later, in Bun and with any framework.
 
+```bash
+npm install @opensourcecloud/fuse
+```
+
 ## Define a step
 
 ```ts
-import { definePackage, step } from '@open-source-cloud/fuse';
+import { definePackage, step } from '@opensourcecloud/fuse';
 
 const findOrder = step({
   id: 'find-order',
@@ -117,7 +121,7 @@ app.post('/fuse/execute', (c) => handler(c.req.raw));
 Bun.serve({ fetch: handler });
 
 // Express, before express.json(), which refuses large requests
-import { toNodeHandler } from '@open-source-cloud/fuse/node';
+import { toNodeHandler } from '@opensourcecloud/fuse/node';
 app.use('/fuse', toNodeHandler(handler));
 ```
 

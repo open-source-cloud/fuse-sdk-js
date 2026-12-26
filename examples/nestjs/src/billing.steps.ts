@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Infer, StepContext } from '@open-source-cloud/fuse';
-import { FuseStep } from '@open-source-cloud/fuse-nestjs';
+import type { Infer, StepContext } from '@opensourcecloud/fuse';
+import { FuseStep } from '@opensourcecloud/fuse-nestjs';
 import { z } from 'zod';
 import { PaymentsService } from './payments.service.js';
 import { Refund } from './refund.dto.js';

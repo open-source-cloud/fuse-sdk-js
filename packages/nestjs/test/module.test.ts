@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { FuseClient } from '@open-source-cloud/fuse';
-import type { Infer, StepContext } from '@open-source-cloud/fuse';
+import { FuseClient } from '@opensourcecloud/fuse';
+import type { Infer, StepContext } from '@opensourcecloud/fuse';
 import { Inject, Injectable, Logger, Module, Scope } from '@nestjs/common';
 import type { INestApplication, Type } from '@nestjs/common';
 import { ExpressAdapter } from '@nestjs/platform-express';

@@ -17,6 +17,6 @@ body:
   - type: input
     attributes:
       label: Versions
-      placeholder: SDK 0.1.0, Fuse v0.37.0, Node.js 24, NestJS 12
+      placeholder: SDK 1.0.0, Fuse v0.37.0, Node.js 24, NestJS 12
     validations:
       required: true

@@ -1,8 +1,8 @@
 import 'reflect-metadata';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { FuseClient } from '@open-source-cloud/fuse';
-import { FuseModule } from '@open-source-cloud/fuse-nestjs';
+import { FuseClient } from '@opensourcecloud/fuse';
+import { FuseModule } from '@opensourcecloud/fuse-nestjs';
 import { BillingSteps } from './billing.steps.js';
 import { PaymentsService } from './payments.service.js';
 import { refundWorkflow } from './refund.workflow.js';

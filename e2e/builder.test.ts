@@ -1,5 +1,5 @@
-import { definePackage, FuseWorker, step, WorkflowFailedError, workflows } from '@open-source-cloud/fuse';
-import type { WorkflowSchema } from '@open-source-cloud/fuse';
+import { definePackage, FuseWorker, step, WorkflowFailedError, workflows } from '@opensourcecloud/fuse';
+import type { WorkflowSchema } from '@opensourcecloud/fuse';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { client, unique } from './support.js';
 

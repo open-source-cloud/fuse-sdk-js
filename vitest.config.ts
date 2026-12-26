@@ -8,7 +8,7 @@ export default defineConfig({
     projects: [
       {
         // The NestJS package is tested with the source of the core, so no build is needed.
-        resolve: { alias: [{ find: /^@open-source-cloud\/fuse$/, replacement: source }] },
+        resolve: { alias: [{ find: /^@opensourcecloud\/fuse$/, replacement: source }] },
         test: { name: 'unit', include: ['packages/*/test/**/*.test.ts'] },
       },
       // With the built packages and a real engine at FUSE_URL.

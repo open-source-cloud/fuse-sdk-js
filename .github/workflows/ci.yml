@@ -54,14 +54,28 @@ jobs:
 
   release:
     needs: [check, e2e]
-    # Off until a maintainer sets the variable NPM_PUBLISH to true and the secret NPM_TOKEN.
-    if: github.event_name == 'push' && vars.NPM_PUBLISH == 'true'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    environment: prod
     permissions:
       contents: write
     outputs:
       version: ${{ steps.semantic.outputs.version }}
     steps:
+      # Before the version exists: without a token that works, there would be a release that nobody can install.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check the npm token
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The environment prod has no secret NPM_TOKEN"
+            exit 1
+          fi
+          npm whoami || { echo "::error::npm refused NPM_TOKEN of the environment prod. It may have expired"; exit 1; }
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -69,13 +83,13 @@ jobs:
         uses: go-semantic-release/action@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          allow-initial-development-versions: true
 
   # A job of its own, so that it can run again for the same version when npm fails.
   publish:
     needs: release
     if: needs.release.outputs.version != ''
     runs-on: ubuntu-latest
+    environment: prod
     permissions:
       contents: read
       id-token: write
