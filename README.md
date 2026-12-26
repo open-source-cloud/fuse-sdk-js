@@ -35,7 +35,7 @@ your code. It works in Node.js and Bun, with Express, Hono, NestJS or no framewo
 npm install @opensourcecloud/fuse
 ```
 
-They need Fuse v0.37.0 or later, and Node.js 22.12 or later. The API can still change until version 1.0.
+They need Fuse v0.37.0 or later, and Node.js 22.12 or later.
 
 ## A step
 
@@ -125,8 +125,9 @@ The other [examples](examples) are Express, Hono with Bun, and NestJS.
 
 ## Versions
 
-The packages follow [Semantic Versioning](https://semver.org) and always have the same version. Under 1.0 a new minor version can
-change the API, and its release notes say so. The commits decide the next version: [Contributing](CONTRIBUTING.md#versions) has the rules.
+The packages follow [Semantic Versioning](https://semver.org) and always have the same version. Only a new major
+version can break the API, and its release notes say how. The commits decide the next version:
+[Contributing](CONTRIBUTING.md#versions) has the rules.
 
 ## Contributing
 

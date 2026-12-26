@@ -83,7 +83,6 @@ jobs:
         uses: go-semantic-release/action@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          allow-initial-development-versions: true
 
   # A job of its own, so that it can run again for the same version when npm fails.
   publish:

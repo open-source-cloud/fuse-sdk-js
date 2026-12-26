@@ -65,9 +65,9 @@ The version comes from the commits on `main` since the last release:
 
 | Commit | Next version |
 | --- | --- |
-| `fix: ...` | Patch: 0.1.0 to 0.1.1 |
-| `feat: ...` | Minor: 0.1.0 to 0.2.0 |
-| `feat!: ...`, or `BREAKING CHANGE:` in the body | Minor under 1.0, major after it |
+| `fix: ...` | Patch: 1.0.0 to 1.0.1 |
+| `feat: ...` | Minor: 1.0.0 to 1.1.0 |
+| `feat!: ...`, or `BREAKING CHANGE:` in the body | Major: 1.0.0 to 2.0.0 |
 | `docs:`, `chore:`, `test:`, `refactor:`, `perf:`, `ci:` | No release |
 
 Nobody edits a version by hand. The `version` in each `package.json` stays `0.0.0`, and the release sets it.
